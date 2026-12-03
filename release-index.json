@@ -1,0 +1,191 @@
+[
+  {
+    "app": "water",
+    "title": "饮水记录",
+    "category": "健康",
+    "release": "42ef3c4d-1808-4629-a3a7-501709b207f7",
+    "artifactSHA256": "980df6def03b992694d8c5e4ff55e4a4d8870c91b10b6a3d16aa8d8623327935"
+  },
+  {
+    "app": "todo",
+    "title": "待办清单",
+    "category": "效率",
+    "release": "bda1ce0c-7290-4501-8174-4ea8e7049423",
+    "artifactSHA256": "6db3e89a67a755e66116f1fa44934d5337130d3220e297f87627e88391cddd10"
+  },
+  {
+    "app": "notes",
+    "title": "备忘录",
+    "category": "效率",
+    "release": "b78955b2-507b-4afc-8260-6efcbade1e4e",
+    "artifactSHA256": "df294ef8535e62b23c6792dc2290b388507c0918c5cfe196917eb7e90b1bd0d0"
+  },
+  {
+    "app": "finance",
+    "title": "财务管家",
+    "category": "财务资产",
+    "release": "62aa12e6-c6d7-4abb-9660-c24497438b53",
+    "artifactSHA256": "98b053390087d41327d0bca8c888adadab0e664fbb113f03751a894c878d98f0"
+  },
+  {
+    "app": "travel",
+    "title": "行程管家",
+    "category": "生活",
+    "release": "e8cd6585-79e2-46d8-a37f-ad3232686b59",
+    "artifactSHA256": "656eb2cd15cd64698c5502a081c8e526559fe08620869ea91bfe3288030c8909"
+  },
+  {
+    "app": "daily",
+    "title": "今日动态",
+    "category": "效率",
+    "release": "7dd776c8-e9ac-450a-88af-2a9879ef8f9f",
+    "artifactSHA256": "d4f369f473b5dc0ce7b9e7f42522d994ca669c3905cce34588d5a1d8b691a4d8"
+  },
+  {
+    "app": "schedule",
+    "title": "定时任务管理",
+    "category": "效率",
+    "release": "fef82c78-e627-48a4-b4c4-6a37d2df32b3",
+    "artifactSHA256": "06e707404f4bb6d8ecd078f3ddf26ab387efdb45ef2fe1d43cfbb702266c28a7"
+  },
+  {
+    "app": "collection",
+    "title": "收藏馆",
+    "category": "生活",
+    "release": "8f58037d-521b-46dd-b4d4-1a220621e207",
+    "artifactSHA256": "36cc16ec07788303e01a6d06e7df90a5988ac8188e285ebd419444765d9cb4f1"
+  },
+  {
+    "app": "gomoku",
+    "title": "五子棋",
+    "category": "小游戏",
+    "release": "239c7c96-e79d-48f7-af4b-70c4c963a75b",
+    "artifactSHA256": "c32dcd9c21735f0735e7aa2edcf1f96a4e102b2373f812b70d5fb5b0d8deb993"
+  },
+  {
+    "app": "flashlight",
+    "title": "随手照亮",
+    "category": "工具",
+    "release": "780097bd-7d79-45b8-909e-9eb5c121413a",
+    "artifactSHA256": "2443fcd7424f1acbc57786b22165e83e786d0eb6e7335195fd3e02988c57843f"
+  },
+  {
+    "app": "assets",
+    "title": "资产管理",
+    "category": "财务资产",
+    "release": "f4b29d58-ed18-479e-812b-a8677801b7a8",
+    "artifactSHA256": "7ab46b485bd7a5192c94cb5e13dc1552f04e60aaa45b1688fe2d843414ca1ae3"
+  },
+  {
+    "app": "timetable",
+    "title": "课程表",
+    "category": "效率",
+    "release": "1f4fecb7-745c-4c13-b68a-7b4a71a566b3",
+    "artifactSHA256": "d4950f5ebd3ea63b07a0a0ff327548bd268de439162a2fafe8da1f658abab1c9"
+  },
+  {
+    "app": "countdown",
+    "title": "倒数日 · 主题版",
+    "category": "生活",
+    "release": "c55b80ae-ffd7-4af8-9c21-ebf9493b8aa7",
+    "artifactSHA256": "780e5b02f19af2629957e66cb2d1cb4239cb8ec87d8e8abc60a9ac221f0574d6"
+  },
+  {
+    "app": "calendar",
+    "title": "日程管理",
+    "category": "效率",
+    "release": "a7104b99-ca26-46e5-8b00-650a2d46e42a",
+    "artifactSHA256": "3f7d271124cec1506c3afabaf539c456a7be0be85e2e42112841e0b15ceef4c3"
+  },
+  {
+    "app": "weight",
+    "title": "体重管理",
+    "category": "健康",
+    "release": "5d28ffd8-d80b-4389-9ce1-fd8413e49ccb",
+    "artifactSHA256": "54b87760bd61edeb7febde346c73f8d4b68464bb0b7241d5203091e5a9029ee1"
+  },
+  {
+    "app": "medication",
+    "title": "用药提醒",
+    "category": "健康",
+    "release": "45635504-1eb6-4b65-af12-089e899bbe32",
+    "artifactSHA256": "bd0e1a4ce9a62d96f2bc5f94fa2b8bf8740d50faf82175e9aff41f42f79196b3"
+  },
+  {
+    "app": "growth",
+    "title": "成长记录",
+    "category": "健康",
+    "release": "135efba7-5bfc-414a-a98d-13ee6b81f257",
+    "artifactSHA256": "f1bf1cefdd5c021c775820a53518148ec83e9e3f6f7ba6575fb3601fe1d90e1f"
+  },
+  {
+    "app": "phone-status",
+    "title": "手机状态",
+    "category": "工具",
+    "release": "b756f048-cd8b-4a73-b320-f4af84711613",
+    "artifactSHA256": "f4d5f76efef158cc5a3b37ab61b8c7d3e3304e86db87d63633e3d66653558960"
+  },
+  {
+    "app": "calculator",
+    "title": "计算器",
+    "category": "工具",
+    "release": "14ff2e15-a739-45d9-96e6-0118432dac53",
+    "artifactSHA256": "5f229a267b14dd38a1765d032f432c66038ef11aca9aab531f15d4c44271b241"
+  },
+  {
+    "app": "sun",
+    "title": "日出日落",
+    "category": "生活",
+    "release": "b53d9ebd-5bd5-4bcd-9d8a-485c00636a0b",
+    "artifactSHA256": "5849a4fadf52fd4bdb0413e7de8b65dcceec2665a3add3e3a91734a1ef6c1041"
+  },
+  {
+    "app": "music-box",
+    "title": "八音盒",
+    "category": "趣味互动",
+    "release": "9e005a39-fb16-4798-ad5c-ddab7814b53b",
+    "artifactSHA256": "a954ed15584a7a9e67d176b25b62539fa284fcfa3aa93746141e6243e15df433"
+  },
+  {
+    "app": "piano",
+    "title": "钢琴",
+    "category": "趣味互动",
+    "release": "011f99ff-a534-4e30-b5c4-1fcce6fbfa0c",
+    "artifactSHA256": "61313ff80f0f272345423a79972537ce3270cda5a8e366f1787be4ea52413ab5"
+  },
+  {
+    "app": "snake",
+    "title": "贪吃蛇",
+    "category": "小游戏",
+    "release": "735c7d5f-6424-488e-be5f-ec7a6e683dd5",
+    "artifactSHA256": "2788226b4da2cb5d097850eef69691ebab906e06d3439ae2335c78b8849867e6"
+  },
+  {
+    "app": "brick-breaker",
+    "title": "打砖块",
+    "category": "小游戏",
+    "release": "4e5044a4-b253-4ea2-a4ae-4180445318e9",
+    "artifactSHA256": "67f47d39023ffa6344df680e3b19dddab4631c75b2a40056d12104d51eb4b0da"
+  },
+  {
+    "app": "1024",
+    "title": "1024",
+    "category": "小游戏",
+    "release": "23bd1031-ab3b-4a3a-a7b2-403d16816001",
+    "artifactSHA256": "846cb8412d60bd7b1d6200a4794f7527b002d307e732a044ee4bc247359e0f77"
+  },
+  {
+    "app": "bicycle-assembly",
+    "title": "拼装自行车",
+    "category": "小游戏",
+    "release": "4f5a0ac2-e8f3-40b2-a5dc-c169a08faee0",
+    "artifactSHA256": "b4a89f63347d583bae580e79b06bc2d4d86c520f0cc78e2414ef4320b48f8eb0"
+  },
+  {
+    "app": "flappy-bird",
+    "title": "扑腾小鸟",
+    "category": "小游戏",
+    "release": "fae2c72c-0491-438b-87bd-632fb9209b03",
+    "artifactSHA256": "77a20fe557b9c7155f3ced6d18db688c174ce19e0e7cf185a88e3cc21863afe2"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "手机状态",
+  "entry": "index.html",
+  "category": "工具",
+  "description": "查看 iOS 当前电量、网络、存储、屏幕和音频输出",
+  "toolReferences": [
+    "phone"
+  ],
+  "dataSchemaVersion": 1
+}

@@ -1,0 +1,122 @@
+{
+  "icon": "icon.svg",
+  "name": "用药提醒",
+  "entry": "index.html",
+  "records": {
+    "meds": {
+      "path": "/meds",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "personId",
+          "name",
+          "dose",
+          "unit",
+          "times",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "dose": {
+            "type": "number",
+            "maximum": 10000,
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 45,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1
+          },
+          "start": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 5,
+              "minLength": 5
+            },
+            "maxItems": 8,
+            "minItems": 1
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "expires": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "symptom": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "personId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "stockTotal": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一人的用药计划及库存；stock 是当前剩余，stockTotal 是登记及补货累计总量（不小于 stock）；首次登记量等于剩余时两者相同。不填自动预警阈值。使用用户确认的名称、剂量和时段。不推断医嘱。不为多人共享库存。"
+    },
+    "people": {
+      "path": "/people",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一位用药人。先使用已有人员 ID，新增人员使用独立稳定 ID，不区分本人和家人。"
+    }
+  },
+  "category": "健康",
+  "description": "分人查看用药计划、手工打卡和库存，不自动安排通知。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

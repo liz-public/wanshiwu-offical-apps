@@ -1,0 +1,9 @@
+{
+  "icon": "icon.svg",
+  "name": "钢琴",
+  "entry": "index.html",
+  "category": "趣味互动",
+  "description": "横向三八度钢琴，支持多指和弦，即开即弹。",
+  "toolReferences": [],
+  "dataSchemaVersion": 1
+}

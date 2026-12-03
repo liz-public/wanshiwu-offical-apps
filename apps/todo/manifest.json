@@ -1,0 +1,83 @@
+{
+  "icon": "icon.svg",
+  "name": "待办清单",
+  "entry": "index.html",
+  "records": {
+    "tasks": {
+      "path": "/tasks",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "repeat"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "due": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "rule": {
+            "enum": [
+              "fixed",
+              "rolling"
+            ],
+            "type": "string",
+            "description": "fixed 固定日历，rolling 完成日滚动。"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "anchor": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10,
+            "description": "固定日历首个到期日。"
+          },
+          "repeat": {
+            "enum": [
+              "once",
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "type": "string"
+          },
+          "interval": {
+            "type": "integer",
+            "maximum": 365,
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "新增待办。due 为本地 YYYY-MM-DD，周期任务必填；设定重复时可填 interval 和 rule。未指定为间隔 1，按完成日滚动；固定日历的 anchor 可省略，初次从 due 推导。不要伪造完成历史。",
+      "timestampField": "createdAt"
+    }
+  },
+  "category": "效率",
+  "description": "管理单次和周期待办，按自定义分组查看，以实际完成日记录进度。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

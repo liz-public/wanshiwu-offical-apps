@@ -1,0 +1,83 @@
+{
+  "icon": "icon.svg",
+  "name": "备忘录",
+  "entry": "index.html",
+  "records": {
+    "notes": {
+      "path": "/notes",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "images",
+          "tags",
+          "pin",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "记录标识，必填并原样持久化；新建时由页面按时间+随机生成，如 n1a2b3c4d，不要手工改写已有记录的 id"
+          },
+          "pin": {
+            "type": "boolean",
+            "description": "是否收藏置顶，默认 false"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 12,
+              "minLength": 1
+            },
+            "maxItems": 5,
+            "description": "标签，最多 5 个，不带 # 前缀；不需要时为空数组"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "笔记正文，纯文本，可含换行；纯文字笔记必须有 text，纯图片笔记可为空"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "账号文件服务中的图片资源id，来自页面选图或聊天图片附件，不要猜测ID"
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 3,
+            "description": "图片引用数组，元素为 {assetId}（宿主上传后返回的资源id）；纯文字笔记为空数组。页面显示时由应用转换成可访问地址"
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "创建时间，必须取系统当前毫秒时间戳（Date.now()），不手算、不硬编码年份"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "最后修改时间，必须取系统当前毫秒时间戳（Date.now()），新建时与 createdAt 相同"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "单条备忘录，支持纯文字或图文；新增通过 append 追加到 /notes，不改动已有记录。createdAt/updatedAt 必须用系统当前毫秒时间（Date.now()），不要手算或硬编码日期。"
+    }
+  },
+  "category": "效率",
+  "description": "随手记事与收藏，支持纯文字或图文；记录可被助理直接追加读取",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

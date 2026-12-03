@@ -1,0 +1,24 @@
+:root{color-scheme:light dark;--bg:var(--wsw-background,#f7f1e9);--paper:var(--wsw-surface,#fffbf5);--ink:var(--wsw-text,#2c2118);--muted:var(--wsw-muted,#6c5e52);--line:var(--wsw-border,#e6d8c9);--accent:var(--wsw-accent,#d58b62);--tint:color-mix(in srgb,var(--accent) 16%,var(--paper));--strong:color-mix(in srgb,var(--accent) 66%,var(--ink))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+h1,h2,p{margin:0}
+main{width:min(100%,520px);margin:0 auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+header{margin-bottom:15px}
+.eyebrow{font-size:10px;font-weight:750;letter-spacing:.28em;color:var(--strong);margin-bottom:4px}
+h1{font-size:29px;letter-spacing:-.055em;line-height:1.17}
+h2{font-size:17px;letter-spacing:-.025em}
+.hint{color:var(--muted);font-size:12px}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.buttons{display:flex;gap:8px}
+.button{min-height:45px;border:1px solid var(--line);border-radius:13px;padding:0 13px;background:var(--paper);font-weight:650;white-space:nowrap}
+.button.primary{background:var(--accent);border-color:transparent;color:var(--ink);flex:1}
+.button[aria-pressed=true]{background:var(--tint);border-color:var(--strong)}
+.stage{position:relative;isolation:isolate;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.caption{border-top:1px solid var(--line);padding-top:12px;margin-top:13px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.badge{border:1px solid var(--line);border-radius:8px;padding:4px 7px;font:650 11px system-ui;color:var(--muted);white-space:nowrap}
+.caption+.hint{margin-top:4px}
+@media(max-width:350px){main{padding:14px 12px calc(16px + env(safe-area-inset-bottom))}.button{padding-inline:10px}}

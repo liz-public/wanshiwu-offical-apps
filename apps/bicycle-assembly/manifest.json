@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "拼装自行车",
+  "entry": "index.html",
+  "category": "小游戏",
+  "description": "把六个大零件拖到虚影位置，拼出一辆可以旋转查看的 3D 自行车。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

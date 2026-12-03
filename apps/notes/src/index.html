@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>备忘录</title>
+<style>
+  :root{
+    --bg:var(--wsw-background); --card:var(--wsw-surface); --text:var(--wsw-text); --sub:var(--wsw-muted);
+    --acc:var(--wsw-accent); --accSoft:color-mix(in srgb,var(--acc) 16%,var(--card)); --line:var(--wsw-border);
+    --ok:#0E9F6E; --warn:#D98324; --bad:#C0392B;
+    --star:#F5A524; --r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+    font-size:15px; line-height:1.5; padding:16px 14px 96px;
+    max-width:600px; margin:0 auto; min-height:100vh;
+  }
+  header{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px}
+  h1{font-size:22px; margin:0 0 2px; line-height:1.3}
+  .lead{color:var(--sub); font-size:12.5px; margin:0}
+  .sp{flex:1}
+  button{font:inherit; border:0; cursor:pointer; border-radius:11px; min-height:40px; padding:0 13px; background:var(--accSoft); color:var(--text); font-weight:600}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.55; cursor:default; transform:none}
+  button.primary{background:var(--acc); color:#fff}
+  button.ghost{background:var(--bg); color:var(--sub); font-weight:500}
+  button.danger{background:#FBEEEC; color:var(--bad)}
+  .fab{
+    position:fixed; right:max(16px, calc(50vw - 300px + 16px)); bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+    z-index:12; width:58px; height:58px; border-radius:50%; background:var(--acc); color:#fff;
+    font-size:27px; font-weight:300; line-height:1; min-height:58px; padding:0;
+    box-shadow:0 8px 22px rgba(0,120,160,.36); display:grid; place-items:center;
+  }
+  .toolbar{display:flex; gap:8px; margin-bottom:11px}
+  .toolbar input{flex:1; min-width:0; font:inherit; font-size:15px; background:var(--card); border:1px solid var(--line); border-radius:12px; min-height:42px; padding:8px 12px; color:var(--text)}
+  .toolbar input:focus{outline:2px solid var(--acc); outline-offset:1px}
+  .tabs{display:flex; gap:6px; background:var(--accSoft); padding:4px; border-radius:12px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:1; min-height:36px; background:transparent; color:var(--sub); font-weight:500; border-radius:9px; padding:0 9px; font-size:13.5px; white-space:nowrap}
+  .tabs button[aria-selected="true"]{background:var(--card); color:var(--text); font-weight:600; box-shadow:0 1px 2px rgba(0,20,26,.1)}
+  .state{font-size:13px; margin:0 0 10px; min-height:18px; color:var(--sub)}
+  .state.err{color:var(--bad)}
+  .state.ok{color:var(--ok)}
+  .card{
+    background:var(--card); border-radius:var(--r); padding:13px 14px; margin-bottom:11px;
+    box-shadow:0 1px 2px rgba(0,20,26,.05); border-left:3px solid transparent;
+  }
+  .card.pin{border-left-color:var(--star)}
+  .c-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px}
+  .c-time{font-size:11.5px; color:var(--sub); font-variant-numeric:tabular-nums}
+  .tag{font-size:10.5px; padding:1px 7px; border-radius:999px; background:var(--bg); color:var(--sub)}
+  .pinned{font-size:10.5px; color:var(--star); font-weight:600}
+  .c-text{font-size:14.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; margin:0}
+  .c-text.clamp{display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden}
+  .c-imgs{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:9px}
+  .c-imgs img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; background:#EEF2F4; cursor:zoom-in}
+  .c-imgs .more{display:grid; place-items:center; aspect-ratio:1; border-radius:9px; background:var(--accSoft); color:var(--sub); font-size:13px; font-weight:600}
+  .c-acts{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .c-acts button{min-height:32px; font-size:12.5px; padding:0 11px; font-weight:500}
+  .c-acts .st{background:#FFF6E5; color:#9A5B0B}
+  .c-acts .st.on{background:#FFEFC7; color:#7A4400}
+  .empty{text-align:center; padding:30px 18px; color:var(--sub); font-size:13.5px}
+  .empty b{display:block; color:var(--text); font-size:15px; margin-bottom:6px}
+  .loading{text-align:center; padding:26px; color:var(--sub); font-size:13px}
+
+  /* 编辑面板 */
+  .mask{position:fixed; inset:0; background:rgba(0,20,26,.42); opacity:0; pointer-events:none; transition:.2s; z-index:20}
+  .mask.show{opacity:1; pointer-events:auto}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:21; background:var(--card); border-radius:20px 20px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom)); max-height:92vh; overflow-y:auto;
+    transform:translateY(102%); transition:transform .26s cubic-bezier(.3,.8,.3,1); max-width:600px; margin:0 auto;
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet .top{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .sheet .top b{font-size:16px}
+  .sheet textarea{
+    width:100%; min-height:150px; font:inherit; font-size:15px; line-height:1.6; color:var(--text);
+    background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:11px 12px; resize:vertical;
+  }
+  .sheet textarea:focus{outline:2px solid var(--acc); outline-offset:1px; background:#fff}
+  .row{display:flex; align-items:center; gap:9px; margin-top:12px; flex-wrap:wrap}
+  .row .k{font-size:12.5px; color:var(--sub); flex:0 0 auto}
+  .chips{display:flex; gap:7px; flex-wrap:wrap}
+  .chips button{min-height:32px; font-size:12.5px; padding:0 11px; background:var(--accSoft); color:var(--text); font-weight:500; border-radius:999px}
+  .chips button.on{background:var(--acc); color:#fff}
+  .imgs{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:9px}
+  .thumb{position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#EEF2F4}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb .x{
+    position:absolute; top:3px; right:3px; width:20px; height:20px; min-height:20px; border-radius:50%;
+    background:rgba(0,0,0,.55); color:#fff; font-size:12px; line-height:20px; padding:0; font-weight:600; display:grid; place-items:center;
+  }
+  .addimg{
+    aspect-ratio:1; border-radius:10px; border:1.5px dashed #C9D6DD; background:#F8FAFB;
+    display:grid; place-items:center; color:var(--sub); font-size:22px; font-weight:300; min-height:0; padding:0;
+  }
+  .sheet .acts{display:flex; gap:9px; margin-top:16px}
+  .sheet .acts button{flex:1; min-height:46px}
+  .sheet .state2{font-size:12.5px; margin:9px 0 0; min-height:17px; color:var(--sub)}
+  .sheet .state2.err{color:var(--bad)}
+  .taginput{flex:1; min-width:110px; font:inherit; font-size:13.5px; background:var(--bg); border:1px solid var(--line); border-radius:10px; min-height:36px; padding:5px 10px}
+
+  /* 大图 */
+  .viewer{position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.94); display:none; place-items:center; padding:16px}
+  .viewer.show{display:grid}
+  .viewer img{max-width:100%; max-height:88vh; border-radius:8px; object-fit:contain}
+  .viewer .close{position:absolute; top:calc(env(safe-area-inset-top,0px) + 14px); right:16px; width:40px; height:40px; min-height:40px; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:19px; padding:0; display:grid; place-items:center}
+  .toast{
+    position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 90px); transform:translate(-50%,12px);
+    z-index:50; max-width:88vw; padding:10px 16px; border-radius:14px; font-size:13px;
+    background:rgba(8,26,34,.9); color:#fff; opacity:0; pointer-events:none; transition:.22s; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .toast.err{background:rgba(140,32,32,.94)}
+html{touch-action:pan-y} button{min-height:44px} .tabs{flex-wrap:wrap;overflow:visible} .toolbar input,.sheet textarea,.taginput{font-size:16px}.sheet{max-width:100%;overflow-x:hidden;overscroll-behavior-y:contain}
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>备忘录</h1>
+      <p class="lead" id="lead">正在读取…</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜索内容、标签" aria-label="搜索笔记">
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-f="all" aria-selected="true">全部</button>
+    <button role="tab" data-f="pin" aria-selected="false">收藏</button>
+    <button role="tab" data-f="img" aria-selected="false">有图</button>
+    <button role="tab" data-f="today" aria-selected="false">今天</button>
+  </div>
+
+  <p class="state" id="state" role="status"></p>
+  <div id="list"><div class="loading">正在读取笔记…</div></div>
+
+  <button class="fab" id="fab" type="button" aria-label="新建笔记">＋</button>
+
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="top">
+      <b id="sheetTitle">新建笔记</b>
+      <span class="sp"></span>
+      <button class="ghost" id="closeSheet" type="button" style="min-height:34px;font-size:13px;padding:0 12px">取消</button>
+    </div>
+
+    <textarea id="fText" placeholder="记点什么…（文字可长，图片由系统相册选择）" maxlength="4000"></textarea>
+
+    <div class="row">
+      <span class="k">图片</span>
+      <span style="font-size:11.5px;color:var(--sub)" id="imgHint">最多 3 张</span>
+    </div>
+    <div class="imgs" id="thumbs"></div>
+
+    <div class="row">
+      <span class="k">标签</span>
+      <div class="chips" id="tagChips"></div>
+      <input class="taginput" id="fTag" placeholder="自定义标签，回车添加" maxlength="12">
+    </div>
+
+    <div class="row">
+      <button class="ghost" id="fPin" type="button" aria-pressed="false" style="min-height:34px;font-size:13px">☆ 加收藏</button>
+    </div>
+
+    <p class="state2" id="sheetState"></p>
+    <div class="acts">
+      <button class="primary" id="saveBtn" type="button">保存</button>
+      <button class="ghost" id="cancelBtn" type="button">取消</button>
+    </div>
+  </div>
+
+  <div class="viewer" id="viewer"><button class="close" id="viewerClose" type="button">✕</button><img id="viewerImg" alt="笔记图片"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import {app, tool} from './lingxi-sdk.js';
+
+const $ = s => document.querySelector(s);
+const MAX_IMGS = 3;                    // 图片由宿主上传，数据里只存 {assetId} 引用
+const MAX_NOTES = 500;
+const NOTES_PATH = 'notes';            // 记录契约见 manifest.records.notes
+const TAGS_PRESET = ['想法','待办','收藏','工作','生活','学习','灵感','购物'];
+
+let notes = [];
+let revision;
+let mode = 'create';      // create | edit
+let editingId = null;
+let draftImages = [];     // 当前编辑中的图片：{assetId} 引用（旧数据可能是 dataURL 文本）
+let draftPin = false;
+let draftTags = [];
+let filter = 'all';
+let saving = false;
+
+/* ---------- 小工具 ---------- */
+function pad(n){ return String(n).padStart(2, '0'); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtTime(ts){
+  const d = new Date(ts), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  const isYest = d.toDateString() === yest.toDateString();
+  if (sameDay) return `今天 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (isYest) return `昨天 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (d.getFullYear() === now.getFullYear()) return `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+}
+function setState(el, text, kind){ el.className = (el.id === 'sheetState' ? 'state2' : 'state') + (kind ? ' ' + kind : ''); el.textContent = text || ''; }
+let toastTimer;
+function toast(msg, err){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast' + (err ? ' err' : ''); }, 2600);
+}
+
+/* ---------- 图片引用 ----------
+   新图片：宿主选图并上传，数据里只保存 {assetId}；显示统一走 app.media.url()。
+   旧图片：早期版本存在数据里的 dataURL 文本，保持原样显示，不迁移、不改写。 */
+function isImageRef(x){
+  if (typeof x === 'string') return x.length > 0;
+  return !!(x && typeof x === 'object' && typeof x.assetId === 'string' && x.assetId);
+}
+function imgSrc(ref){
+  if (!isImageRef(ref)) return '';
+  if (typeof ref === 'string') return ref;            // 旧 dataURL 文本
+  try {
+    const u = app.media.url(ref);
+    return typeof u === 'string' ? u : '';
+  } catch (e) { return ''; }
+}
+
+/* ---------- 数据 ---------- */
+function normalize(v){
+  const o = (v && typeof v === 'object') ? v : {};
+  const list = Array.isArray(o.notes) ? o.notes : [];
+  return list
+    .filter(n => n && typeof n === 'object')
+    .map(n => ({
+      id: String(n.id || ('n' + Math.random().toString(36).slice(2))),
+      text: typeof n.text === 'string' ? n.text : '',
+      images: Array.isArray(n.images) ? n.images.filter(isImageRef) : [],
+      tags: Array.isArray(n.tags) ? n.tags.filter(x => typeof x === 'string').slice(0, 5) : [],
+      pin: !!n.pin,
+      createdAt: typeof n.createdAt === 'number' ? n.createdAt : Date.now(),
+      updatedAt: typeof n.updatedAt === 'number' ? n.updatedAt : Date.now()
+    }));
+}
+
+async function load(){
+  try {
+    const r = await app.data.get();
+    if (!r || r.ok === false) throw new Error((r && r.error) || '读取失败');
+    revision = r.revision;
+    notes = normalize(r.value);
+    setState($('#state'), '');
+  } catch (e) {
+    notes = [];
+    setState($('#state'), '笔记读取失败：' + (e.message || '未知错误'), 'err');
+  }
+  render();
+}
+
+function saveErrorMessage(code){
+  const c = String(code || 'save_failed');
+  if (c === 'app_data_conflict') return '数据刚被其他页面改动，请重新打开后再试';
+  if (c.includes('too_large') || c.includes('size')) return '内容太大，请减少一些';
+  return '保存失败（' + c + '）';
+}
+
+/* 编辑已有笔记 / 收藏状态：整表读写走 set（带 revision 防覆盖） */
+async function persist(){
+  const payload = { notes: notes.slice(0, MAX_NOTES) };
+  const r = await app.data.set(revision, payload);
+  if (!r || r.ok === false) throw new Error(saveErrorMessage(r && r.error));
+  revision = r.revision;
+}
+
+/* 新增笔记：原子追加到 /notes，不覆盖旧记录与设置 */
+async function appendNote(note){
+  const r = await app.data.append(NOTES_PATH, note);
+  if (!r || r.ok === false) throw new Error(saveErrorMessage(r && r.error));
+  revision = r.revision;
+  const saved = (r.record && typeof r.record === 'object') ? r.record : note;
+  return normalize({ notes: [saved] })[0];
+}
+
+/* ---------- 列表渲染 ---------- */
+function visibleNotes(){
+  const q = ($('#q').value || '').trim().toLowerCase();
+  const today = new Date(); today.setHours(0,0,0,0);
+  return notes
+    .filter(n => {
+      if (filter === 'pin' && !n.pin) return false;
+      if (filter === 'img' && !n.images.length) return false;
+      if (filter === 'today' && n.createdAt < today.getTime()) return false;
+      if (q) {
+        const hay = (n.text + ' ' + n.tags.join(' ')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (b.pin - a.pin) || (b.createdAt - a.createdAt));
+}
+
+function render(){
+  const list = visibleNotes();
+  $('#lead').textContent = notes.length
+    ? `共 ${notes.length} 条 · 收藏 ${notes.filter(n => n.pin).length} · 有图 ${notes.filter(n => n.images.length).length}`
+    : '还没有笔记，点右下角 ＋ 记一条';
+
+  if (!notes.length) {
+    $('#list').innerHTML = `<div class="empty"><b>这里还是空的</b>点右下角 ＋ 写下第一条，或把想收藏的内容和图片放进来。存好后我也能读到。</div>`;
+    return;
+  }
+  if (!list.length) {
+    $('#list').innerHTML = `<div class="empty">没有符合当前筛选的笔记</div>`;
+    return;
+  }
+
+  $('#list').innerHTML = list.map(n => {
+    const imgs = n.images.slice(0, 6);
+    const moreN = n.images.length - imgs.length;
+    const tagHtml = n.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('');
+    const hasImg = imgs.length > 0;
+    const longText = (n.text || '').length > 160;
+    return `<article class="card ${n.pin ? 'pin' : ''}" data-id="${esc(n.id)}">
+      <div class="c-head">
+        ${n.pin ? '<span class="pinned">★ 收藏</span>' : ''}
+        <span class="c-time">${esc(fmtTime(n.createdAt))}${n.updatedAt > n.createdAt + 1000 ? ' · 已编辑' : ''}</span>
+        ${tagHtml}
+      </div>
+      ${n.text ? `<p class="c-text ${(hasImg || longText) && !n.pin ? '' : ''} clamp">${esc(n.text)}</p>` : ''}
+      ${hasImg ? `<div class="c-imgs">${imgs.map((src, i) =>
+        `<img src="${esc(imgSrc(src))}" alt="图片 ${i+1}" data-img="${i}" data-note="${esc(n.id)}" loading="lazy" onerror="this.style.background='#EEF2F4';this.alt='图片无法显示'">`).join('')}
+        ${moreN > 0 ? `<div class="more">+${moreN}</div>` : ''}</div>` : ''}
+      <div class="c-acts">
+        <button class="ghost" data-act="edit" type="button">编辑</button>
+        <button class="st ${n.pin ? 'on' : ''}" data-act="pin" type="button">${n.pin ? '★ 已收藏' : '☆ 收藏'}</button>
+        <button class="danger" data-act="del" type="button">删除</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  $('#list').querySelectorAll('.card').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('[data-act="edit"]').onclick = () => openEdit(id);
+    card.querySelector('[data-act="pin"]').onclick = () => togglePin(id);
+    card.querySelector('[data-act="del"]').onclick = () => removeNote(id);
+  });
+  $('#list').querySelectorAll('img[data-img]').forEach(img => {
+    img.onclick = () => {
+      const n = notes.find(x => x.id === img.dataset.note);
+      if (!n) return;
+      showViewer(n.images[+img.dataset.img]);
+    };
+  });
+}
+
+/* ---------- 收藏 / 删除 ---------- */
+async function togglePin(id){
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  const before = n.pin;
+  n.pin = !before;
+  render();
+  try {
+    await persist();
+    toast(n.pin ? '已加入收藏' : '已取消收藏');
+  } catch (e) {
+    n.pin = before;
+    render();
+    toast('收藏状态保存失败：' + e.message, true);
+  }
+}
+
+async function removeNote(id){
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  const preview = (n.text || '').slice(0, 40) || (n.images.length ? `（${n.images.length} 张图片）` : '（无内容）');
+  if (!confirm(`删除这条笔记？\n\n${preview}${(n.text || '').length > 40 ? '…' : ''}\n\n删除后不可恢复。`)) return;
+  const backup = notes.slice();
+  notes = notes.filter(x => x.id !== id);
+  render();
+  try {
+    await persist();
+    toast('已删除');
+  } catch (e) {
+    notes = backup;
+    render();
+    toast('删除失败：' + e.message, true);
+  }
+}
+
+/* ---------- 选图（官方 SDK：宿主调系统选择器并自动上传） ----------
+   pickImage 是单张接口：一次点击只调一次，等待期间加号禁用防重复点击；
+   想再加一张，等本次完成后再点一次＋。 */
+let picking = false;
+async function pickImages(){
+  if (picking) return;
+  if (draftImages.length >= MAX_IMGS) { toast(`最多 ${MAX_IMGS} 张图片`, true); return; }
+  if (!app || !app.media || typeof app.media.pickImage !== 'function') {
+    setState($('#sheetState'), '当前环境不支持选图，请更新客户端后再试', 'err');
+    return;
+  }
+  const targetImages = draftImages;
+  picking = true;
+  paintPicking();
+  setState($('#sheetState'), '正在选择并上传图片…');
+  try {
+    const img = await app.media.pickImage();
+    if (draftImages !== targetImages) return;
+    if (img === null || img === undefined) {
+      setState($('#sheetState'), '');          // 用户取消
+    } else if (!img.assetId) {
+      setState($('#sheetState'), '图片上传未返回有效引用，请重试', 'err');
+    } else {
+      draftImages.push({ assetId: img.assetId });
+      renderThumbs();
+      setState($('#sheetState'), '');
+    }
+  } catch (e) {
+    setState($('#sheetState'), '图片上传失败：' + (e && e.message ? e.message : '未知错误'), 'err');
+  } finally {
+    picking = false;
+    paintPicking();
+  }
+}
+
+/* 加号按钮的等待态与禁用（防重复点击） */
+function paintPicking(){
+  $('#saveBtn').disabled = picking || saving;
+  const add = document.getElementById('addImg');
+  if (!add) return;
+  add.disabled = picking;
+  add.textContent = picking ? '…' : '＋';
+  add.setAttribute('aria-busy', String(picking));
+}
+
+/* ---------- 编辑面板 ---------- */
+function renderTagChips(){
+  const all = [...TAGS_PRESET, ...draftTags.filter(t => !TAGS_PRESET.includes(t))];
+  $('#tagChips').innerHTML = all.map(t =>
+    `<button type="button" data-tag="${esc(t)}" class="${draftTags.includes(t) ? 'on' : ''}">#${esc(t)}</button>`
+  ).join('');
+  $('#tagChips').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      const t = b.dataset.tag;
+      if (draftTags.includes(t)) draftTags = draftTags.filter(x => x !== t);
+      else if (draftTags.length < 5) draftTags.push(t);
+      else { toast('最多 5 个标签', true); return; }
+      renderTagChips();
+    };
+  });
+}
+
+/* 缩略图与加号按钮（加号点击一次 = 一次 pickImage） */
+function renderThumbs(){
+  const box = $('#thumbs');
+  box.innerHTML = draftImages.map((src, i) =>
+    `<div class="thumb"><img src="${esc(imgSrc(src))}" alt="第 ${i+1} 张" onerror="this.style.opacity='.25'"><button class="x" type="button" data-i="${i}" aria-label="移除">✕</button></div>`
+  ).join('') + (draftImages.length < MAX_IMGS
+    ? `<button class="addimg" id="addImg" type="button" aria-label="添加图片">＋</button>`
+    : '');
+  const add = document.getElementById('addImg');
+  if (add) { add.onclick = pickImages; paintPicking(); }
+  box.querySelectorAll('.x').forEach(b => {
+    b.onclick = () => { if (picking) return; draftImages.splice(+b.dataset.i, 1); renderThumbs(); };
+  });
+  $('#imgHint').textContent = `${draftImages.length}/${MAX_IMGS} 张`;
+}
+
+function openCreate(){
+  mode = 'create'; editingId = null;
+  $('#sheetTitle').textContent = '新建笔记';
+  $('#fText').value = '';
+  draftImages = [];
+  draftTags = [];
+  draftPin = false;
+  $('#fTag').value = '';
+  renderThumbs();
+  renderTagChips();
+  paintPinBtn();
+  setState($('#sheetState'), '');
+  showSheet();
+  setTimeout(() => $('#fText').focus(), 240);
+}
+
+function openEdit(id){
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  mode = 'edit'; editingId = id;
+  $('#sheetTitle').textContent = '编辑笔记';
+  $('#fText').value = n.text;
+  draftImages = n.images.slice();
+  draftTags = n.tags.slice();
+  draftPin = n.pin;
+  $('#fTag').value = '';
+  renderThumbs();
+  renderTagChips();
+  paintPinBtn();
+  setState($('#sheetState'), '');
+  showSheet();
+}
+
+function paintPinBtn(){
+  const b = $('#fPin');
+  b.textContent = draftPin ? '★ 已加收藏' : '☆ 加收藏';
+  b.setAttribute('aria-pressed', String(draftPin));
+  b.style.background = draftPin ? '#FFEFC7' : '';
+  b.style.color = draftPin ? '#7A4400' : '';
+}
+
+function showSheet(){ $('#mask').classList.add('show'); $('#sheet').classList.add('show'); }
+function closeSheet(){ $('#mask').classList.remove('show'); $('#sheet').classList.remove('show'); saving = false; $('#saveBtn').disabled = false; }
+
+async function save(){
+  if (saving || picking) return;
+  const text = $('#fText').value.trim();
+  if (!text && !draftImages.length) {
+    setState($('#sheetState'), '写点文字或加一张图片再保存', 'err');
+    return;
+  }
+  saving = true;
+  $('#saveBtn').disabled = true;
+  setState($('#sheetState'), '保存中…');
+
+  const now = Date.now();
+  const backup = notes.slice();
+  try {
+    if (mode === 'edit') {
+      const n = notes.find(x => x.id === editingId);
+      if (!n) throw new Error('原笔记已不存在');
+      n.text = text;
+      n.images = draftImages.slice();
+      n.tags = draftTags.slice();
+      n.pin = draftPin;
+      n.updatedAt = now;
+      await persist();
+      toast('已更新笔记');
+    } else {
+      const saved = await appendNote({
+        id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+        text,
+        images: draftImages.slice(),
+        tags: draftTags.slice(),
+        pin: draftPin,
+        createdAt: now,
+        updatedAt: now
+      });
+      notes.unshift(saved);
+      toast('已保存');
+    }
+    closeSheet();
+    render();
+  } catch (e) {
+    notes = backup;
+    setState($('#sheetState'), e.message, 'err');
+    saving = false;
+    $('#saveBtn').disabled = false;
+  }
+}
+
+/* ---------- 大图查看 ---------- */
+function showViewer(src){
+  $('#viewerImg').src = imgSrc(src);
+  $('#viewer').classList.add('show');
+}
+$('#viewerClose').onclick = () => $('#viewer').classList.remove('show');
+$('#viewer').onclick = e => { if (e.target.id === 'viewer') $('#viewer').classList.remove('show'); };
+
+/* ---------- 事件 ---------- */
+$('#fab').onclick = openCreate;
+$('#closeSheet').onclick = closeSheet;
+$('#cancelBtn').onclick = closeSheet;
+$('#mask').onclick = closeSheet;
+$('#saveBtn').onclick = save;
+$('#fPin').onclick = () => { draftPin = !draftPin; paintPinBtn(); };
+$('#fTag').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = $('#fTag').value.trim().replace(/^#/, '').slice(0, 12);
+  if (!t) return;
+  if (draftTags.includes(t)) { $('#fTag').value = ''; return; }
+  if (draftTags.length >= 5) { toast('最多 5 个标签', true); return; }
+  draftTags.push(t);
+  $('#fTag').value = '';
+  renderTagChips();
+});
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    filter = b.dataset.f;
+    render();
+  };
+});
+$('#q').addEventListener('input', render);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#viewer').classList.remove('show'); } });
+
+load();
+</script>
+</body>
+</html>

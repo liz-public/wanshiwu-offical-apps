@@ -1,0 +1,74 @@
+{
+  "icon": "icon.svg",
+  "name": "日程管理",
+  "entry": "index.html",
+  "records": {
+    "events": {
+      "path": "/events",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "date",
+          "allDay",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 5,
+            "minLength": 5
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "start": {
+            "type": "string",
+            "maxLength": 5,
+            "minLength": 5
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "work",
+              "life",
+              "project",
+              "travel",
+              "family"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "独立轻应用的同日安排，不写系统日历。date 为本地 YYYY-MM-DD。全天时不填 start/end；否则两项都要填本地 HH:mm，且 end 晚于 start。分类：work 工作、life 生活、project 个人项目、travel 出行、family 家庭。"
+    }
+  },
+  "category": "效率",
+  "description": "用日、周、月和列表查看个人安排，记录全天事件、地点和时间重叠。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

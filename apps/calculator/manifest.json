@@ -1,0 +1,9 @@
+{
+  "icon": "icon.svg",
+  "name": "计算器",
+  "entry": "index.html",
+  "category": "工具",
+  "description": "手机端计算器，支持四则运算、百分比、正负号与退格，可复制结果",
+  "toolReferences": [],
+  "dataSchemaVersion": 1
+}

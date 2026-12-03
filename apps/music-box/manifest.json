@@ -1,0 +1,64 @@
+{
+  "icon": "icon.svg",
+  "name": "八音盒",
+  "entry": "index.html",
+  "records": {
+    "songs": {
+      "path": "/songs",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "bpm",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "bpm": {
+            "type": "integer",
+            "maximum": 240,
+            "minimum": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 70,
+            "minLength": 1
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "maximum": 1600,
+                "minimum": 0
+              },
+              "maxItems": 4,
+              "minItems": 4
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "description": "每个音符为 [起始拍, MIDI 音高, 持续拍数, 力度]。从第 0 拍开始，起始拍 0–1600，音高整数 24–96（60=中央 C），持续拍数大于 0、至多 32，力度 1–127。同一拍多个音符即和弦。例如 [[0,60,1,80],[1,64,0.5,74]]。"
+          },
+          "credit": {
+            "type": "string",
+            "maxLength": 140
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "添加一首可播放乐谱。使用用户提供或允许使用的旋律；不要写文件路径或 URL。id 为唯一短字符串；编辑旧曲先读取再按 id 更新，保留其他曲目。"
+    }
+  },
+  "category": "趣味互动",
+  "description": "播放可由伙伴增删和编辑的乐谱，用八音盒音色和纸带动画呈现。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

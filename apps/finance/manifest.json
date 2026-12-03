@@ -1,0 +1,251 @@
+{
+  "icon": "icon.svg",
+  "name": "财务管家",
+  "entry": "index.html",
+  "records": {
+    "txs": {
+      "path": "/txs",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10,
+            "description": "发生日期 YYYY-MM-DD"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "type": {
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "unit": "元",
+            "exclusiveMinimum": 0
+          },
+          "source": {
+            "enum": [
+              "manual",
+              "sms"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "counterparty": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "实际发生的流水，金额为正数人民币元，type 区分收入/支出；专项可选，使用 projects 中的 id。订阅计划和卡券余额不是流水。",
+      "timestampField": "createdAt"
+    },
+    "subs": {
+      "path": "/subs",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "cycle",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "cycle": {
+            "enum": [
+              "weekly",
+              "monthly",
+              "quarterly",
+              "yearly",
+              "once"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "unit": "元",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "nextDate": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "startDate": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10,
+            "description": "首个计费周期起始日 YYYY-MM-DD"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "订阅计划，不计入已发生流水。新订阅填写 startDate，按周期计算下次扣费；nextDate 仅是旧记录已有的扣费锚点，不代表起始日。"
+    },
+    "cards": {
+      "path": "/cards",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "total",
+          "balance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "total": {
+            "type": "number",
+            "unit": "元",
+            "exclusiveMinimum": 0
+          },
+          "spends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "amount",
+                "date"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "date": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "amount": {
+                  "type": "number",
+                  "unit": "元",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "balance": {
+            "type": "number",
+            "unit": "元",
+            "minimum": 0
+          },
+          "expireDate": {
+            "type": "string",
+            "maxLength": 10
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "储值卡或代金券。消费明细与余额须一起更新，不作为现金流水。"
+    },
+    "projects": {
+      "path": "/projects",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "独立专项。重命名保留 id；流水以 projectId 归集，不复制流水。"
+    }
+  },
+  "category": "财务资产",
+  "description": "记收支流水，管订阅与卡券，按专项查看收入、支出和净投入。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 2
+}

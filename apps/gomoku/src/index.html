@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋</title>
+<style>
+:root{
+  --bg:#F6F8F9; --card:#FFFFFF; --text:#00141A; --sub:#7D8992;
+  --accent:#00A0CC; --soft:#DCF2FA; --line:#E8EDF0;
+  --wood:#EADFC8; --woodline:#B8A583;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+  font-size:15px; line-height:1.5; padding:16px 16px 36px;
+}
+h1{font-size:22px; margin:4px 0 12px}
+.card{background:var(--card); border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,20,26,.04)}
+.tabs{display:flex; gap:8px; margin-bottom:14px}
+.tabs button{
+  flex:1; min-height:44px; border-radius:11px; border:1px solid var(--line);
+  background:var(--card); color:var(--sub); font-family:inherit; font-size:15px;
+  font-weight:600; cursor:pointer;
+}
+.tabs button.active{background:var(--soft); color:#006A85; border-color:var(--soft)}
+.status{
+  display:flex; align-items:center; gap:8px; min-height:24px;
+  font-size:14px; color:var(--sub); margin-bottom:10px;
+}
+.status b{color:var(--text); font-weight:600}
+.dot{width:8px; height:8px; border-radius:50%; background:#1B1B1B; flex:0 0 auto}
+.dot.white{background:#fff; border:1px solid #B9C4CA}
+.dot.busy{background:var(--accent)}
+.boardWrap{display:flex; justify-content:center}
+canvas{
+  display:block; border-radius:12px; touch-action:manipulation;
+  width:100%; max-width:380px; height:auto; box-shadow:0 2px 12px rgba(0,20,26,.10);
+}
+.ctrl{display:flex; gap:8px; margin-top:12px}
+.ctrl button{
+  flex:1; min-height:44px; border-radius:11px; border:none; cursor:pointer;
+  font-family:inherit; font-size:15px; font-weight:600;
+}
+.primary{background:var(--accent); color:#fff}
+.ghost{background:var(--soft); color:#006A85}
+.ctrl button:disabled{opacity:.45}
+h2{font-size:16px; margin:0 0 8px; display:flex; align-items:center}
+h2 span{margin-left:auto; font-size:13px; color:var(--sub); font-weight:400}
+ol.rank{list-style:none; margin:0; padding:0; counter-reset:r}
+ol.rank li{
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid var(--line); font-size:14px;
+}
+ol.rank li:last-child{border-bottom:none}
+.medal{
+  width:24px; height:24px; border-radius:8px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--soft); color:#006A85; font-size:12px; font-weight:700;
+}
+.medal.g1{background:#FFE9A8; color:#8A6100}
+.medal.g2{background:#E6EDF1; color:#5A6E78}
+.medal.g3{background:#F6E0CE; color:#8A5A2B}
+.rk-moves{font-weight:600}
+.rk-meta{color:var(--sub); font-size:12px; margin-left:auto; text-align:right}
+.empty{color:var(--sub); font-size:14px; padding:8px 0}
+.hint{color:var(--sub); font-size:12px; margin:10px 0 0}
+
+.slot{
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid var(--line);
+}
+.slot:last-of-type{border-bottom:none}
+.slot .no{
+  width:26px; height:26px; border-radius:8px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--soft); color:#006A85; font-size:12px; font-weight:700;
+}
+.slot .info{flex:1; min-width:0}
+.slot .t1{font-size:14px; font-weight:600}
+.slot .t2{font-size:12px; color:var(--sub); margin-top:2px}
+.slot .ops{display:flex; gap:6px; flex:0 0 auto}
+.slot button{
+  min-height:36px; padding:0 12px; border-radius:9px; font-size:13px;
+  font-family:inherit; font-weight:600; border:none; cursor:pointer;
+}
+.slot .save{background:var(--soft); color:#006A85}
+.slot .load{background:var(--card); color:var(--sub); border:1px solid var(--line)}
+.slot .load:disabled{opacity:.4; cursor:default}
+.slot.empty-slot .t1{color:var(--sub); font-weight:400}
+</style>
+</head>
+<body>
+<h1>五子棋</h1>
+
+<div class="tabs" id="tabs">
+  <button type="button" data-mode="ai" class="active">人机对战</button>
+  <button type="button" data-mode="pvp">双人对战</button>
+</div>
+
+<section class="card">
+  <div class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">你执黑先行</span></div>
+  <div class="boardWrap">
+    <canvas id="board" width="760" height="760" aria-label="五子棋棋盘"></canvas>
+  </div>
+  <div class="ctrl">
+    <button class="primary" id="restart" type="button">重新开始</button>
+    <button class="ghost" id="undo" type="button">悔棋</button>
+  </div>
+</section>
+
+<section class="card" id="saveCard">
+  <h2>存档<span id="saveCount"></span></h2>
+  <div id="slotList"></div>
+  <p class="hint">最多 5 个存档位，存到已有位置会覆盖。存档内容为棋盘、手数与本局轮到谁。</p>
+</section>
+
+<section class="card" id="rankCard">
+  <h2>人机胜利榜<span id="rankCount"></span></h2>
+  <ol class="rank" id="rankList"></ol>
+  <p class="hint" id="rankHint">按手数从少到多排名，手数相同看用时。只记录人机对战获胜的局。</p>
+</section>
+
+<script type="module">
+import {app} from './lingxi-sdk.js';
+
+const COLLECTION = 'scores';
+const N = 15;
+const EMPTY = 0, BLACK = 1, WHITE = 2;
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+const statusText = document.getElementById('statusText');
+const dot = document.getElementById('dot');
+const tabs = document.getElementById('tabs');
+const rankCard = document.getElementById('rankCard');
+const rankList = document.getElementById('rankList');
+const rankCount = document.getElementById('rankCount');
+const rankHint = document.getElementById('rankHint');
+const saveCard = document.getElementById('saveCard');
+const slotList = document.getElementById('slotList');
+const saveCount = document.getElementById('saveCount');
+
+const SLOTS = 5;
+
+let mode = 'ai';
+let board = [];
+let moves = [];
+let turn = BLACK;
+let over = false;
+let aiThinking = false;
+let startedAt = 0;
+let revision = 0;
+let scores = [];
+let saves = [];
+
+const inBoard = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+
+function newGame() {
+  board = Array.from({length: N}, () => new Array(N).fill(EMPTY));
+  moves = [];
+  turn = BLACK;
+  over = false;
+  aiThinking = false;
+  startedAt = 0;
+  setStatus(mode === 'ai' ? '你执黑先行' : '黑方先行', mode === 'ai' ? 'black' : 'black');
+  draw();
+  document.getElementById('undo').disabled = true;
+}
+
+function setStatus(text, kind) {
+  statusText.textContent = text;
+  dot.className = 'dot' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- 绘制 ---------- */
+function geom() {
+  const w = canvas.clientWidth || 340;
+  const pad = Math.max(12, w * 0.055);
+  const cell = (w - pad * 2) / (N - 1);
+  return {w, pad, cell};
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 340;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssW * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const {w, pad, cell} = geom();
+
+  ctx.clearRect(0, 0, w, w);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--wood').trim() || '#EADFC8';
+  ctx.fillRect(0, 0, w, w);
+
+  ctx.strokeStyle = '#B8A583';
+  ctx.lineWidth = 1;
+  const x0 = pad, x1 = pad + cell * (N - 1);
+  for (let i = 0; i < N; i++) {
+    const p = pad + i * cell;
+    ctx.beginPath(); ctx.moveTo(x0, p); ctx.lineTo(x1, p); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p, x0); ctx.lineTo(p, x1); ctx.stroke();
+  }
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(x0, x0, x1 - x0, x1 - x0);
+
+  // 星位
+  ctx.fillStyle = '#8C7A5C';
+  for (const [sx, sy] of [[3,3],[11,3],[3,11],[11,11],[7,7]]) {
+    ctx.beginPath();
+    ctx.arc(pad + sx * cell, pad + sy * cell, Math.max(2, cell * 0.09), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 棋子
+  const r = cell * 0.44;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const c = board[y][x];
+      if (!c) continue;
+      const cx = pad + x * cell, cy = pad + y * cell;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      if (c === BLACK) {
+        const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.2, cx, cy, r);
+        g.addColorStop(0, '#4A4A4A'); g.addColorStop(1, '#0D0D0D');
+        ctx.fillStyle = g;
+      } else {
+        const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.2, cx, cy, r);
+        g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#D9E0E4');
+        ctx.fillStyle = g;
+      }
+      ctx.fill();
+      ctx.strokeStyle = c === BLACK ? 'rgba(0,0,0,.5)' : 'rgba(140,160,170,.6)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  // 最后一手标记
+  if (moves.length) {
+    const last = moves[moves.length - 1];
+    const cx = pad + last.x * cell, cy = pad + last.y * cell;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(2, cell * 0.1), 0, Math.PI * 2);
+    ctx.fillStyle = last.c === BLACK ? '#FF6B6B' : '#E05252';
+    ctx.fill();
+  }
+}
+
+/* ---------- 规则 ---------- */
+function checkWin(x, y, c) {
+  const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+  for (const [dx, dy] of dirs) {
+    let n = 1;
+    for (const s of [1, -1]) {
+      let i = 1;
+      while (inBoard(x + dx * i * s, y + dy * i * s) && board[y + dy * i * s][x + dx * i * s] === c) {
+        n++; i++;
+      }
+    }
+    if (n >= 5) return true;
+  }
+  return false;
+}
+
+function place(x, y, c) {
+  board[y][x] = c;
+  moves.push({x, y, c});
+  if (!startedAt) startedAt = Date.now();
+}
+
+function checkDraw() {
+  return moves.length >= N * N;
+}
+
+/* ---------- 人机 AI ---------- */
+function lineScoreOf(b, x, y, c) {
+  const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+  let total = 0;
+  for (const [dx, dy] of dirs) {
+    let count = 1;
+    let open = 0;
+    for (const s of [1, -1]) {
+      let i = 1;
+      while (inBoard(x + dx * i * s, y + dy * i * s) && b[y + dy * i * s][x + dx * i * s] === c) {
+        count++; i++;
+      }
+      const ex = x + dx * i * s, ey = y + dy * i * s;
+      if (inBoard(ex, ey) && b[ey][ex] === EMPTY) open++;
+    }
+    let sc = 0;
+    if (count >= 5) sc = 1000000;
+    else if (count === 4) sc = open === 2 ? 120000 : (open === 1 ? 12000 : 0);
+    else if (count === 3) sc = open === 2 ? 9000 : (open === 1 ? 900 : 0);
+    else if (count === 2) sc = open === 2 ? 500 : (open === 1 ? 70 : 0);
+    else if (count === 1) sc = open === 2 ? 25 : (open === 1 ? 5 : 0);
+    total += sc;
+  }
+  return total;
+}
+
+function candidates(b) {
+  const out = [];
+  let any = false;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (b[y][x]) any = true;
+  if (!any) return [{x: 7, y: 7}];
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if (b[y][x]) continue;
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (inBoard(nx, ny) && b[ny][nx]) { near = true; break; }
+        }
+      }
+      if (near) out.push({x, y});
+    }
+  }
+  return out;
+}
+
+function bestMove() {
+  const cs = candidates(board);
+  let best = null, bestScore = -1;
+  for (const {x, y} of cs) {
+    const attack = lineScoreOf(board, x, y, WHITE);
+    const defend = lineScoreOf(board, x, y, BLACK);
+    const center = 7 - Math.max(Math.abs(x - 7), Math.abs(y - 7));
+    const score = attack * 1.05 + defend * 0.92 + center * 2;
+    if (score > bestScore) { bestScore = score; best = {x, y}; }
+  }
+  return best || {x: 7, y: 7};
+}
+
+/* ---------- 交互 ---------- */
+function onBoardClick(ev) {
+  if (over || aiThinking) return;
+  if (mode === 'ai' && turn !== BLACK) return;
+  const rect = canvas.getBoundingClientRect();
+  const {pad, cell} = geom();
+  const scale = rect.width / (canvas.clientWidth || rect.width);
+  const px = (ev.clientX - rect.left) / scale;
+  const py = (ev.clientY - rect.top) / scale;
+  const x = Math.round((px - pad) / cell);
+  const y = Math.round((py - pad) / cell);
+  if (!inBoard(x, y) || board[y][x] !== EMPTY) return;
+  const cx = pad + x * cell, cy = pad + y * cell;
+  if (Math.hypot(px - cx, py - cy) > cell * 0.62) return;
+  humanMove(x, y);
+}
+
+function humanMove(x, y) {
+  if (over || board[y][x] !== EMPTY) return;
+  place(x, y, turn);
+  document.getElementById('undo').disabled = false;
+  draw();
+  if (finishIfNeeded(x, y, turn)) return;
+  turn = turn === BLACK ? WHITE : BLACK;
+  if (mode === 'ai') {
+    aiThinking = true;
+    setStatus('AI 思考中…', 'busy');
+    draw();
+    setTimeout(() => {
+      if (over) { aiThinking = false; return; }
+      const mv = bestMove();
+      place(mv.x, mv.y, WHITE);
+      aiThinking = false;
+      draw();
+      if (finishIfNeeded(mv.x, mv.y, WHITE)) return;
+      turn = BLACK;
+      setStatus('轮到你（黑）', 'black');
+    }, 160);
+  } else {
+    setStatus(turn === BLACK ? '黑方落子' : '白方落子', turn === BLACK ? 'black' : 'white');
+  }
+}
+
+function finishIfNeeded(x, y, c) {
+  if (checkWin(x, y, c)) {
+    over = true;
+    document.getElementById('undo').disabled = true;
+    const who = c === BLACK ? '黑方' : '白方';
+    if (mode === 'ai') {
+      if (c === BLACK) {
+        const secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+        setStatus(`你赢了！共 ${moves.length} 手`, 'busy');
+        saveScore(moves.length, secs);
+      } else {
+        setStatus('AI 赢了，再来一局？', 'white');
+      }
+    } else {
+      setStatus(`${who}获胜，共 ${moves.length} 手`, c === BLACK ? 'black' : 'white');
+    }
+    draw();
+    return true;
+  }
+  if (checkDraw()) {
+    over = true;
+    document.getElementById('undo').disabled = true;
+    setStatus('棋盘已满，平局', 'busy');
+    return true;
+  }
+  return false;
+}
+
+function undo() {
+  if (over || aiThinking || !moves.length) return;
+  let pop = 1;
+  if (mode === 'ai' && moves.length >= 2 && moves[moves.length - 1].c === WHITE) pop = 2;
+  for (let i = 0; i < pop; i++) {
+    const m = moves.pop();
+    if (!m) break;
+    board[m.y][m.x] = EMPTY;
+  }
+  turn = mode === 'ai' ? BLACK : (moves.length % 2 === 0 ? BLACK : WHITE);
+  setStatus(mode === 'ai' ? '轮到你（黑）' : (turn === BLACK ? '黑方落子' : '白方落子'), turn === BLACK ? 'black' : 'white');
+  document.getElementById('undo').disabled = moves.length === 0;
+  draw();
+}
+
+/* ---------- 排行榜 ---------- */
+function fmtSec(s) {
+  const n = Math.max(0, Math.round(Number(s) || 0));
+  const m = Math.floor(n / 60), r = n % 60;
+  return m ? `${m}分${String(r).padStart(2, '0')}秒` : `${r}秒`;
+}
+function fmtDate(ts) {
+  const d = new Date(ts);
+  if (isNaN(d)) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function renderRank() {
+  rankList.innerHTML = '';
+  const valid = (scores || []).filter((r) => r && Number(r.moves) > 0)
+    .slice()
+    .sort((a, b) => Number(a.moves) - Number(b.moves) || Number(a.seconds) - Number(b.seconds));
+  rankCount.textContent = valid.length ? `${valid.length} 次胜利` : '';
+  if (!valid.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = '还没有胜利记录，赢一局就会出现在这里。';
+    rankList.appendChild(li);
+    return;
+  }
+  valid.slice(0, 10).forEach((r, i) => {
+    const li = document.createElement('li');
+    const m = document.createElement('span');
+    m.className = 'medal' + (i < 3 ? ' g' + (i + 1) : '');
+    m.textContent = String(i + 1);
+    const mv = document.createElement('span');
+    mv.className = 'rk-moves';
+    mv.textContent = `${Number(r.moves)} 手`;
+    const meta = document.createElement('span');
+    meta.className = 'rk-meta';
+    meta.textContent = `${fmtSec(r.seconds)} · ${fmtDate(r.ts)}`;
+    li.appendChild(m); li.appendChild(mv); li.appendChild(meta);
+    rankList.appendChild(li);
+  });
+}
+
+async function loadScores() {
+  try {
+    const res = await app.data.get();
+    if (res && res.ok) {
+      revision = res.revision;
+      const v = res.value || {};
+      scores = Array.isArray(v[COLLECTION]) ? v[COLLECTION] : [];
+      saves = Array.isArray(v.saves) ? v.saves : [];
+    }
+  } catch (e) { /* 排行榜读取失败不影响下棋 */ }
+  renderRank();
+  renderSaves();
+}
+
+async function saveScore(moveCount, seconds) {
+  try {
+    const res = await app.data.append(COLLECTION, {
+      moves: moveCount,
+      seconds,
+      ts: new Date().toISOString()
+    });
+    if (!res || !res.ok) {
+      rankHint.textContent = '成绩保存失败，本局仅在页面上显示。';
+      return;
+    }
+    await loadScores();
+    rankHint.textContent = '已记录本局，按手数从少到多排名。';
+  } catch (e) {
+    rankHint.textContent = '成绩保存失败，本局仅在页面上显示。';
+  }
+}
+
+function renderSaves() {
+  slotList.innerHTML = '';
+  const map = new Map();
+  for (const s of saves) {
+    if (s && Number.isInteger(s.slot) && s.slot >= 1 && s.slot <= SLOTS) map.set(s.slot, s);
+  }
+  saveCount.textContent = `${map.size} / ${SLOTS}`;
+  for (let i = 1; i <= SLOTS; i++) {
+    const s = map.get(i);
+    const row = document.createElement('div');
+    row.className = 'slot' + (s ? '' : ' empty-slot');
+
+    const no = document.createElement('span');
+    no.className = 'no';
+    no.textContent = String(i);
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    const t1 = document.createElement('div');
+    t1.className = 't1';
+    const t2 = document.createElement('div');
+    t2.className = 't2';
+    if (s) {
+      const mv = Array.isArray(s.moves) ? s.moves.length : 0;
+      t1.textContent = `${mv} 手 · 轮到${s.turn === WHITE ? '白方' : '黑方'}`;
+      t2.textContent = s.ts ? fmtDate(s.ts) + ' 存' : '';
+    } else {
+      t1.textContent = '空存档位';
+      t2.textContent = '';
+    }
+    info.appendChild(t1);
+    info.appendChild(t2);
+
+    const ops = document.createElement('div');
+    ops.className = 'ops';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'save';
+    saveBtn.textContent = s ? '覆盖' : '存档';
+    saveBtn.addEventListener('click', () => saveToSlot(i));
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'load';
+    loadBtn.textContent = '读取';
+    loadBtn.disabled = !s;
+    loadBtn.addEventListener('click', () => loadFromSlot(i));
+    ops.appendChild(saveBtn);
+    ops.appendChild(loadBtn);
+
+    row.appendChild(no);
+    row.appendChild(info);
+    row.appendChild(ops);
+    slotList.appendChild(row);
+  }
+}
+
+async function readState() {
+  const res = await app.data.get();
+  if (!res || !res.ok) return null;
+  revision = res.revision;
+  const v = res.value || {};
+  if (Array.isArray(v[COLLECTION])) scores = v[COLLECTION];
+  if (Array.isArray(v.saves)) saves = v.saves;
+  return v;
+}
+
+async function saveToSlot(slot) {
+  if (!moves.length) { alert('还没落子，没法存档。'); return; }
+  const cur = saves.find((s) => s && s.slot === slot);
+  if (cur && !confirm(`存档 ${slot} 已有内容，覆盖它？`)) return;
+  try {
+    const v = await readState();
+    if (v === null) { alert('存档失败：读取数据出错。'); return; }
+    const flat = board.map((row) => row.join('')).join('');
+    const entry = {
+      slot,
+      board: flat,
+      moves: moves.map((m) => ({x: m.x, y: m.y, c: m.c})),
+      turn,
+      ts: new Date().toISOString()
+    };
+    const others = saves.filter((s) => s && s.slot !== slot);
+    const next = {...v, saves: others.concat([entry]).sort((a, b) => a.slot - b.slot)};
+    const saved = await app.data.set(revision, next);
+    if (!saved || !saved.ok) {
+      alert(saved && saved.error === 'app_data_conflict' ? '存档失败：数据刚被更新，请再点一次。' : '存档失败，请稍后再试。');
+      await readState();
+      renderSaves();
+      return;
+    }
+    saves = next.saves;
+    if (typeof saved.revision === 'number') revision = saved.revision;
+    renderSaves();
+  } catch (e) {
+    alert('存档失败，请稍后再试。');
+  }
+}
+
+async function loadFromSlot(slot) {
+  const v = await readState();
+  const s = (v && Array.isArray(v.saves) ? v.saves : saves).find((x) => x && x.slot === slot);
+  if (!s) { alert('这个存档位是空的。'); return; }
+  if (moves.length && !confirm('读取存档会替换当前棋局，继续？')) { renderSaves(); return; }
+  const flat = typeof s.board === 'string' ? s.board : '';
+  if (flat.length !== N * N) { alert('存档数据不完整，无法读取。'); return; }
+  const nb = Array.from({length: N}, () => new Array(N).fill(EMPTY));
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const ch = flat[y * N + x];
+      nb[y][x] = ch === '1' ? BLACK : ch === '2' ? WHITE : EMPTY;
+    }
+  }
+  const nm = Array.isArray(s.moves) ? s.moves.filter((m) => m && inBoard(m.x, m.y) && (m.c === BLACK || m.c === WHITE)) : [];
+  board = nb;
+  moves = nm.map((m) => ({x: m.x, y: m.y, c: m.c}));
+  turn = s.turn === WHITE ? WHITE : BLACK;
+  over = false;
+  aiThinking = false;
+  startedAt = Date.now();
+  document.getElementById('undo').disabled = moves.length === 0;
+  setStatus(`已读取存档 ${slot}，共 ${moves.length} 手，轮到${turn === WHITE ? '白方' : '黑方'}`, turn === WHITE ? 'white' : 'black');
+  draw();
+  renderSaves();
+}
+
+/* ---------- 模式与事件 ---------- */
+tabs.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b || b.dataset.mode === mode) return;
+  mode = b.dataset.mode;
+  [...tabs.querySelectorAll('button')].forEach((el) => el.classList.toggle('active', el === b));
+  rankCard.style.display = mode === 'ai' ? '' : 'none';
+  saveCard.style.display = mode === 'ai' ? 'none' : '';
+  newGame();
+});
+
+canvas.addEventListener('click', onBoardClick);
+document.getElementById('restart').addEventListener('click', newGame);
+document.getElementById('undo').addEventListener('click', undo);
+window.addEventListener('resize', () => draw());
+
+rankCard.style.display = 'block';
+saveCard.style.display = 'none';
+newGame();
+loadScores();
+</script>
+</body>
+</html>

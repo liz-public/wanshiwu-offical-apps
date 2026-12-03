@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "日出日落",
+  "entry": "index.html",
+  "category": "生活",
+  "description": "看全球昼夜和当地太阳轨迹，按手机位置或所选城市推算日出、日落与日照。",
+  "toolReferences": [
+    "phone"
+  ],
+  "dataSchemaVersion": 1
+}

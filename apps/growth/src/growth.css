@@ -1,0 +1,11 @@
+#app label{display:grid;min-width:0;gap:2px;font-size:11px;color:var(--muted)}
+#app select{appearance:none;-webkit-appearance:none;min-height:40px;font-size:16px;padding:4px 26px 4px 9px;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 13px center/4px 4px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--paper)}
+.kids{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kids button{flex:0 0 auto;min-height:44px;padding-inline:12px}
+.growth-hero{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;min-height:104px;gap:7px}
+.growth-hero h2{font-size:22px;margin:3px 0}.growth-hero svg{width:100%;color:var(--strong)}
+.growth-hero button{margin-top:5px}
+.growth-metric{text-align:left;display:grid;min-height:99px;gap:4px}.growth-metric .metric small{font-weight:500;letter-spacing:0}
+.g-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.growth-metric .trend{height:28px}
+.growth-filters .tabs{flex:1;margin:0;align-self:end}.growth-filters label{flex-basis:35%}
+.statline{border-top:1px solid var(--line);padding-top:8px}

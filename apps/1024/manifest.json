@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "1024",
+  "entry": "index.html",
+  "category": "小游戏",
+  "description": "滑动合并数字块的小游戏，合出 1024 通关，分数与棋局自动保存。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>1024</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>1024</h1>
+      <p class="tagline">滑动合并，凑出 1024</p>
+    </div>
+    <div class="scores">
+      <div class="score-box">
+        <span>分数</span>
+        <b id="score">0</b>
+      </div>
+      <div class="score-box">
+        <span>最高</span>
+        <b id="best">0</b>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="new-game" class="btn primary" type="button">新游戏</button>
+    <span class="hint-line">方向键 / WASD / 滑动</span>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board" aria-label="1024 棋盘">
+      <div id="cells" class="cells"></div>
+      <div id="tiles" class="tiles"></div>
+      <div id="overlay" class="overlay" hidden>
+        <p id="overlay-title" class="overlay-title"></p>
+        <p id="overlay-note" class="overlay-note"></p>
+        <div class="overlay-actions">
+          <button id="overlay-main" class="btn primary" type="button">再来一局</button>
+          <button id="overlay-alt" class="btn" type="button" hidden>继续玩</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p id="status" class="status"></p>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.water-panel{--water:#589ab9;display:grid;gap:7px}.water-panel .metric{font-size:32px}
+.glass{display:block;width:36%;max-width:138px;height:auto;flex:none}
+.water-panel .readings{display:grid;gap:3px}
+.water-panel .primary{background:color-mix(in srgb,#6aabc5 75%,var(--accent))}
+.water-panel .cups button{display:grid;justify-items:center;padding:4px}
+.water-panel .cups svg{display:block;width:28px;height:28px}
+.day-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:7px}
+.day-grid.week{grid-template-columns:repeat(7,minmax(0,1fr))}
+.day-grid button{font-size:10px;padding:1px;min-height:29px}
+.day-grid button[aria-pressed=true]{outline:2px solid var(--strong);outline-offset:1px;font-weight:750}
+.level-0{background:var(--soft)}
+.level-1{background:color-mix(in srgb,#36a5c8 18%,var(--paper))}
+.level-2{background:color-mix(in srgb,#36a5c8 48%,var(--paper))}
+.level-3{background:#207b9d;color:#fff}
+.water-key{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:7px}
+.water-key i{width:10px;height:10px;display:block;border-radius:2px}.water-key small{font-size:10px}
+.water-axis{margin-top:7px}.water-axis text{fill:currentColor}
+.water-axis rect[data-date]{cursor:pointer}

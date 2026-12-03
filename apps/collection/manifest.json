@@ -1,0 +1,79 @@
+{
+  "icon": "icon.svg",
+  "name": "收藏馆",
+  "entry": "index.html",
+  "records": {
+    "items": {
+      "path": "/items",
+      "schema": {
+        "type": "object",
+        "required": [
+          "title",
+          "type"
+        ],
+        "properties": {
+          "link": {
+            "type": "string",
+            "description": "作品主页，非封面地址。"
+          },
+          "note": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "movie",
+              "game",
+              "book",
+              "video",
+              "series"
+            ],
+            "type": "string",
+            "description": "book 书籍 / movie 电影 / series 剧集 / game 游戏 / video 视频"
+          },
+          "year": {
+            "type": "string"
+          },
+          "cover": {
+            "type": "string",
+            "description": "公开可直接读取的 HTTPS 封面图片地址；没有合适的图片可留空。"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 0,
+            "description": "1–5 星；0 或不填为未评分。"
+          },
+          "status": {
+            "enum": [
+              "want",
+              "doing",
+              "done"
+            ],
+            "type": "string",
+            "description": "want 想看/读/玩；doing 进行中；done 已完成。"
+          },
+          "addedAt": {
+            "type": "string",
+            "description": "带时区的 ISO 8601，省略时使用写入时刻。"
+          },
+          "creator": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "收藏条目：电影/剧集/游戏/书籍/视频，含观看状态、0–5 星评分、封面图链接与感想。",
+      "timestampField": "addedAt"
+    }
+  },
+  "category": "生活",
+  "description": "按书籍、影视、游戏和视频整理收藏，记录阅读与观看进度、评分和感想。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

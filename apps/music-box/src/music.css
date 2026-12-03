@@ -1,0 +1,25 @@
+.stage{background:linear-gradient(160deg,var(--tint),var(--paper) 90%);padding:13px 12px 10px}
+.lid{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.12em;padding-bottom:10px}
+.plate{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid var(--strong);color:var(--strong);font-size:16px;font-weight:750}
+.drum{position:relative;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--accent) 11%,var(--bg));height:90px;border:1px solid var(--line)}
+#roll{width:100%;height:100%;display:block}
+.needle{width:2px;position:absolute;left:21%;top:0;bottom:0;background:var(--strong);opacity:.75}
+.comb{display:flex;align-items:start;justify-content:center;gap:4px;padding:7px 15px 2px;height:39px}
+.tine{width:12px;height:var(--len);border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--line),var(--tint) 40%,var(--line));transform-origin:top center}
+.tine.hot{background:linear-gradient(90deg,var(--accent),var(--tint));animation:twang .22s ease-out}
+@keyframes twang{0%{transform:skewX(-6deg)}35%{transform:skewX(4deg)}70%{transform:skewX(-2deg)}}
+.caption .hint{margin-top:2px}
+.transport{margin-top:11px}
+.transport label{display:block;width:100%}
+#seek{display:block;width:100%;height:25px;margin:0;accent-color:var(--strong);touch-action:pan-y}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;margin-bottom:9px}
+#play{width:100%;font-size:16px}
+.tracks{display:grid;gap:7px;margin-top:15px}
+.track{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:50px;border:1px solid var(--line);border-radius:12px;text-align:left;padding:6px 10px;background:var(--paper)}
+.track[aria-pressed=true]{background:var(--tint)}
+.track-name{font-weight:700}
+.track small,.track-num{font-size:11px;color:var(--muted);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.error{margin-top:7px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.tine.hot{animation:none}}
+.music-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.music-head #reload{min-width:44px}.button:disabled{opacity:.6}#defaults{width:100%;margin-block:8px}

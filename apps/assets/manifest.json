@@ -1,0 +1,139 @@
+{
+  "icon": "icon.svg",
+  "name": "资产管理",
+  "entry": "index.html",
+  "records": {
+    "items": {
+      "path": "/items",
+      "schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "可选业务ID；省略时页面按序号识别，编辑保存时补上"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "description": "物品名称，如 iPhone、跑鞋"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "备注"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "分组，如 手机、电脑、鞋、配件；尽量沿用已有分组名"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "型号或规格。"
+          },
+          "photo": {
+            "type": "object",
+            "required": [
+              "assetId"
+            ],
+            "properties": {
+              "assetId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "照片引用，仅填宿主已有的 assetId（例如聊天附件提供的值）",
+            "additionalProperties": false
+          },
+          "price": {
+            "type": "number",
+            "unit": "元",
+            "minimum": 0,
+            "description": "购入价，未知就省略"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "专题，如 历代手机；不等于物品类别。"
+          },
+          "status": {
+            "enum": [
+              "in_use",
+              "idle",
+              "retired",
+              "repair"
+            ],
+            "type": "string",
+            "description": "in_use 在用、idle 闲置、repair 维修中、retired 已处置。"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "存放位置，如 书桌右侧、玄关抽屉"
+          },
+          "retiredAt": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "退役或报废日期 YYYY-MM-DD，仅 status=retired 时填写"
+          },
+          "disposition": {
+            "enum": [
+              "sold",
+              "scrapped"
+            ],
+            "type": "string",
+            "description": "已处置时可选：sold 出售、scrapped 报废。"
+          },
+          "purchasedAt": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "购入或开始使用日期 YYYY-MM-DD，作为服役起点"
+          },
+          "lastChargedAt": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "上次充电日期 YYYY-MM-DD"
+          },
+          "warrantyUntil": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "保修截止日期 YYYY-MM-DD"
+          },
+          "disposalAmount": {
+            "type": "number",
+            "unit": "元",
+            "minimum": 0,
+            "description": "实际处置所得（卖出或回收），仅已处置时填写"
+          },
+          "estimatedValue": {
+            "type": "number",
+            "unit": "元",
+            "minimum": 0,
+            "description": "用户明确给出的估算现值；不要自行按折旧率推算"
+          },
+          "chargeCycleDays": {
+            "type": "integer",
+            "unit": "天",
+            "minimum": 1,
+            "description": "需要定期充电的周期天数，仅记录，不会设置提醒"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "持有的物品。每次追加新增一件，不按名称去重；改状态、补字段、删除请在页面里操作。只填已知事实，除名称和状态外都可省略；金额单位为元，日期为本地 YYYY-MM-DD。"
+    }
+  },
+  "category": "财务资产",
+  "description": "查看持有与退役资产，记录照片、位置、保修及充电，比较服役年份与时长。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

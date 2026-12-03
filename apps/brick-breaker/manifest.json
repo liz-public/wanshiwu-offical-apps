@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "打砖块",
+  "entry": "index.html",
+  "category": "小游戏",
+  "description": "按住挡板左右拖动接球，把砖块一块块打掉；三颗心用完结束，清空一关速度更快，最高分自动保存。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

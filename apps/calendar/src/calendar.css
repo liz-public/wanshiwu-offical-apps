@@ -1,0 +1,18 @@
+.nav-arrows{display:flex;gap:4px}.nav-arrows button{font-size:20px;min-width:38px}
+.filter{display:flex;justify-content:flex-end;margin:-4px 0 7px}.filter label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px}
+.filter select{appearance:none;-webkit-appearance:none;min-height:36px;font-size:16px;padding:4px 26px 4px 9px;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 13px center/4px 4px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--paper)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cal-grid button{min-width:0;min-height:40px;padding:3px 0;border-color:transparent;background:transparent;display:grid;justify-items:center;align-content:center;gap:3px}
+.cal-grid button[aria-pressed=true]{background:var(--accent);color:var(--ink)}.cal-grid .today{border-color:var(--accent)}.cal-grid .outside{color:var(--muted)}
+.dots{display:flex;gap:2px;min-height:4px}.dots i{width:4px;height:4px;border-radius:50%}
+.cal-record{border-left:3px solid var(--event);padding-left:6px;margin-top:3px}.cal-record .when{flex:0 0 43px}.cal-note{overflow-wrap:anywhere}
+.hours{position:relative;margin-top:5px}.hour{position:absolute;width:100%;border-top:1px solid var(--line);font-size:9px;color:var(--muted)}
+.hour span{background:var(--paper);position:relative;top:-7px;padding-right:4px}
+.time-blocks{position:absolute;inset:0 0 0 33px}.time-event{position:absolute;border:0;border-left:2px solid var(--event);min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;background:color-mix(in srgb,var(--event) 24%,var(--paper));font-size:11px;text-align:left;padding:0 3px;line-height:1.2}
+.time-event small{display:block;font-size:9px}.now{height:1px;position:absolute;left:33px;right:0;background:var(--bad);pointer-events:none}
+.week-view{padding:8px}.week-grid{display:grid;grid-template-columns:23px repeat(7,minmax(0,1fr));gap:2px}
+.week-grid>button{padding:1px;font-size:11px;min-width:0;min-height:31px}
+.week-labels{position:relative;height:290px}.week-labels small{position:absolute;font-size:9px}
+.week-col,.week-all{min-width:0}.week-hours{height:290px;position:relative;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 25%);border-left:1px solid var(--line)}
+.week-col .time-blocks{left:0}.week-col .time-event{font-size:9px;padding-inline:1px}.week-all .all-day{position:static;width:100%;display:block;min-height:0;font-size:9px;height:15px;margin-bottom:2px}
+#overlap{font-size:11px;margin:-2px 0 3px}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>随手照亮</title>
+<style>
+:root{
+  --bg:#0B1418; --card:#12212A; --text:#EAF6FA; --sub:#7D8992;
+  --accent:#00A0CC; --glow:#67E8F9; --off:#2A3C46;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% 0%, #12303C 0%, var(--bg) 55%, #050C10 100%);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+  display:flex; flex-direction:column; align-items:center;
+  padding:28px 20px 32px; min-height:100%;
+  transition:background .5s ease;
+}
+body.on{
+  background:radial-gradient(120% 80% at 50% 0%, #3C5A66 0%, #10262F 55%, #07141A 100%);
+}
+h1{font-size:20px; font-weight:600; margin:0; letter-spacing:.5px}
+.sub{color:var(--sub); font-size:13px; margin:6px 0 0}
+
+.stage{
+  flex:1; display:flex; align-items:center; justify-content:center;
+  width:100%; padding:24px 0 8px;
+}
+.toggle{
+  position:relative; width:172px; height:172px; border-radius:50%;
+  border:none; cursor:pointer; padding:0; font-family:inherit;
+  background:linear-gradient(160deg,#1B303A,#0E1D25);
+  box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .2s ease, box-shadow .45s ease, background .45s ease;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  color:var(--sub);
+}
+.toggle:active{transform:scale(.96)}
+.toggle .ring{
+  position:absolute; inset:-14px; border-radius:50%;
+  border:1px solid rgba(103,232,249,.12);
+  transition:border-color .45s ease, box-shadow .45s ease;
+  pointer-events:none;
+}
+.toggle svg{width:62px; height:62px; display:block}
+.toggle svg .bulb{fill:#253A44; transition:fill .4s ease}
+.toggle svg .fil{fill:none; stroke:#3C5762; stroke-width:2.4; stroke-linecap:round; transition:stroke .4s ease}
+.toggle .label{font-size:14px; letter-spacing:2px; transition:color .4s ease}
+
+body.on .toggle{
+  background:linear-gradient(160deg,#1E4E5E,#0F2E39);
+  box-shadow:0 0 46px rgba(103,232,249,.45), 0 16px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1);
+}
+body.on .toggle .ring{border-color:rgba(103,232,249,.5); box-shadow:0 0 30px rgba(103,232,249,.25)}
+body.on .toggle svg .bulb{fill:#FFE39A}
+body.on .toggle svg .fil{stroke:#FFD86B}
+body.on .toggle .label{color:var(--glow)}
+
+.status{
+  margin-top:22px; font-size:14px; color:var(--sub); min-height:20px;
+  text-align:center; transition:color .3s ease;
+}
+.status.ok{color:var(--glow)}
+.status.err{color:#FF8A7A}
+.hint{
+  margin-top:auto; font-size:12px; color:#4A5B65; text-align:center; padding-top:18px;
+}
+.dot{
+  display:inline-block; width:6px; height:6px; border-radius:50%;
+  background:#3C5762; margin-right:7px; vertical-align:1px;
+  transition:background .3s ease, box-shadow .3s ease;
+}
+body.on .dot{background:var(--glow); box-shadow:0 0 8px var(--glow)}
+</style>
+</head>
+<body>
+  <h1>随手照亮</h1>
+  <p class="sub">轻点下方圆钮，控制手机手电筒</p>
+
+  <div class="stage">
+    <button class="toggle" id="toggle" type="button" aria-pressed="false" aria-label="手电筒开关">
+      <span class="ring"></span>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="bulb" d="M32 6c-8 0-14 6.4-14 14.3 0 5.4 2.7 9.6 6.4 12.6 1.6 1.3 2.6 3.2 2.6 5.3V40h10v-1.8c0-2.1 1-4 2.6-5.3 3.7-3 6.4-7.2 6.4-12.6C46 12.4 40 6 32 6z"/>
+        <rect class="bulb" x="25" y="43" width="14" height="4.5" rx="2.2"/>
+        <rect class="bulb" x="26.5" y="50" width="11" height="4" rx="2"/>
+        <g class="fil">
+          <path d="M32 2v4"/><path d="M14 10l2.8 2.8"/><path d="M50 10l-2.8 2.8"/>
+          <path d="M8 26h4"/><path d="M52 26h4"/>
+        </g>
+      </svg>
+      <span class="label" id="label">关闭中</span>
+    </button>
+  </div>
+
+  <p class="status" id="status"><span class="dot"></span><span id="statustext">手电筒已关闭</span></p>
+  <p class="hint" id="hint">点击圆钮开启</p>
+
+<script type="module">
+import {tool} from './lingxi-sdk.js';
+
+const body = document.body;
+const btn = document.getElementById('toggle');
+const label = document.getElementById('label');
+const statusEl = document.getElementById('status');
+const statusText = document.getElementById('statustext');
+const hint = document.getElementById('hint');
+
+let isOn = false;
+let busy = false;
+
+function paint() {
+  body.classList.toggle('on', isOn);
+  btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+  label.textContent = isOn ? '已点亮' : '关闭中';
+  hint.textContent = isOn ? '点击圆钮关闭' : '点击圆钮开启';
+}
+
+function setStatus(text, kind) {
+  statusText.textContent = text;
+  statusEl.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+async function toggle() {
+  if (busy) return;
+  busy = true;
+  btn.disabled = true;
+  const target = !isOn;
+  setStatus('正在切换…');
+  try {
+    const r = await tool.invoke('phone', {command: 'flash ' + (target ? 'on' : 'off')});
+    if (r && r.ok) {
+      isOn = typeof r.on === 'boolean' ? r.on : target;
+      paint();
+      setStatus(isOn ? '手电筒已开启' : '手电筒已关闭', 'ok');
+    } else {
+      const reason = (r && (r.error || r.hint)) || '未知原因';
+      setStatus(reason === 'device_unavailable' ? '设备暂时不可用，请稍后再试' : '切换失败：' + reason, 'err');
+    }
+  } catch (e) {
+    setStatus('切换失败，请稍后再试', 'err');
+  } finally {
+    busy = false;
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', toggle);
+paint();
+setStatus('页面状态未知，以点击结果为准');
+</script>
+</body>
+</html>

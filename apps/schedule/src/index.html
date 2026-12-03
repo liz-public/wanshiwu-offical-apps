@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>定时任务管理</title>
+<style>
+  :root{
+    --bg:var(--wsw-background); --card:var(--wsw-surface); --text:var(--wsw-text); --sub:var(--wsw-muted);
+    --acc:var(--wsw-accent); --accSoft:color-mix(in srgb,var(--acc) 18%,var(--card)); --line:var(--wsw-border);
+    --ok:#0E9F6E; --warn:#D98324; --bad:#C0392B; --r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+    font-size:15px; line-height:1.5; padding:18px 16px 34px;
+    max-width:560px; margin:0 auto; min-height:100vh;
+  }
+  header{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px}
+  h1{font-size:22px; margin:0 0 2px; line-height:1.3}
+  .lead{color:var(--sub); font-size:13px; margin:0}
+  button{font:inherit; border:0; cursor:pointer; border-radius:11px; min-height:42px; padding:0 13px; background:var(--accSoft); color:var(--text); font-weight:600}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.55; cursor:default; transform:none}
+  button.primary{background:var(--acc); color:#fff}
+  button.ghost{background:var(--bg); color:var(--sub); font-weight:500}
+  button.danger{background:#FBEEEC; color:var(--bad)}
+  .card{background:var(--card); border-radius:var(--r); padding:16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,20,26,.05)}
+  .summary{display:flex; gap:10px; margin:14px 0}
+  .st{flex:1; background:var(--bg); border-radius:12px; padding:10px 12px}
+  .st .k{font-size:12px; color:var(--sub)}
+  .st .v{font-size:20px; font-weight:650; margin-top:1px}
+  .st .v small{font-size:12px; color:var(--sub); font-weight:400}
+  .state{font-size:13px; margin:0 0 10px; min-height:19px; color:var(--sub)}
+  .state.err{color:var(--bad)}
+  .state.ok{color:var(--ok)}
+  .toolbar{display:flex; gap:8px; margin-bottom:12px}
+  .toolbar input{flex:1; font:inherit; color:var(--text); background:#fff; border:1px solid var(--line); border-radius:11px; min-height:42px; padding:6px 12px; min-width:0}
+  .toolbar input:focus{outline:2px solid var(--acc); outline-offset:1px}
+  .task{background:var(--card); border-radius:var(--r); padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,20,26,.05); border-left:4px solid var(--acc)}
+  .task.off{border-left-color:#C9D2D8}
+  .task.off .title{color:var(--sub)}
+  .t-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+  .title{font-size:15.5px; font-weight:650; line-height:1.35; overflow-wrap:anywhere}
+  .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+  .badge{font-size:11.5px; padding:3px 8px; border-radius:999px; background:var(--bg); color:var(--sub); white-space:nowrap}
+  .badge.on{background:var(--accSoft); color:var(--text)}
+  .badge.warn{background:#FDF3E4; color:#9A5B0B}
+  .badge.bad{background:#FBEEEC; color:var(--bad)}
+  .badge.due{background:#E9F7F1; color:#0B7A55}
+  .q{font-size:13px; color:var(--sub); margin-top:8px; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .next{font-size:12.5px; color:var(--sub); margin-top:6px}
+  .next b{color:var(--text); font-weight:600}
+  .switch{position:relative; width:48px; height:28px; flex:0 0 auto}
+  .switch input{appearance:none; margin:0; width:48px; height:28px; border-radius:999px; background:var(--line); transition:.18s; cursor:pointer}
+  .switch input:checked{background:var(--acc)}
+  .switch input:disabled{cursor:progress; opacity:.6}
+  .switch input::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked::after{left:23px}
+  .acts{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .acts button{min-height:38px; font-size:13px; padding:0 12px; flex:1; min-width:84px}
+  .empty{text-align:center; padding:26px 16px; color:var(--sub); font-size:13.5px}
+  .empty b{display:block; color:var(--text); font-size:15px; margin-bottom:6px}
+  .hint{font-size:12px; color:var(--sub); margin:12px 0 0; background:var(--bg); border-radius:12px; padding:11px 12px; line-height:1.6}
+  .hint b{color:var(--text)}
+  /* 编辑面板 */
+  .sheet-mask{position:fixed; inset:0; background:rgba(0,20,26,.38); opacity:0; pointer-events:none; transition:.2s; z-index:20}
+  .sheet-mask.show{opacity:1; pointer-events:auto}
+  .sheet{position:fixed; left:0; right:0; bottom:0; z-index:21; background:#fff; border-radius:20px 20px 0 0;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto;
+    transform:translateY(102%); transition:transform .24s ease; max-width:560px; margin:0 auto}
+  .sheet.show{transform:translateY(0)}
+  .sheet h2{font-size:17px; margin:0 0 14px; display:flex; justify-content:space-between; align-items:center}
+  .sheet h2 .x{background:var(--bg); color:var(--sub); min-height:34px; padding:0 12px; font-size:13px}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:13px; color:var(--sub); margin-bottom:6px}
+  .field input:not([type=checkbox]),.field textarea,.field select{
+    width:100%; font:inherit; color:var(--text); background:#F6F8F9;
+    border:1px solid var(--line); border-radius:11px; min-height:44px; padding:9px 12px;
+  }
+  .field textarea{min-height:84px; resize:vertical; line-height:1.5}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--acc); outline-offset:1px}
+  .field .sub{font-size:11.5px; color:var(--sub); margin-top:5px}
+  .field.err input,.field.err textarea{border-color:var(--bad)}
+  .sheet .acts button{flex:1}
+  @media (max-width:340px){ .summary{flex-wrap:wrap} .st{min-width:45%} }
+  dialog{max-width:min(calc(100% - 32px),400px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px} dialog::backdrop{background:#0006}
+  .task .q{display:block} .st{min-width:0}
+  html{touch-action:pan-y}
+  .sheet{width:min(100%,560px);max-height:88dvh;overflow-x:hidden;overscroll-behavior-y:contain;background:var(--card)}
+  .field input:not([type=checkbox]),.field textarea,.field select,.toolbar input{display:block;min-width:0;max-width:100%;font-size:16px;background:var(--bg)}
+  .field input[type=datetime-local]{appearance:none;-webkit-appearance:none}
+  .field input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
+  .switch{height:44px;display:inline-flex;align-items:center}
+  .switch input::after{top:11px}
+  .sheet .switch input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .sheet button,.task button{min-height:44px}
+  .sheet{height:max-content;max-height:100dvh;padding:14px 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+  .sheet h2,.sheet .field,.sheet .state,.sheet .acts{margin:0}
+  .sheet .field label{margin-bottom:3px}
+  .sheet .field .sub{margin-top:2px}
+  .sheet .field textarea{min-height:64px;resize:none}
+  .sheet .state:empty{display:none}
+  .sheet .field input,.sheet .field textarea,.sheet .field select{padding-block:6px}
+  .sheet .field .switch input{padding:0}
+  .sheet .field .enabled-row{margin:0}
+  #deleteDialog{width:min(calc(100% - 36px),340px);padding:20px;border-radius:21px;text-align:left;box-shadow:0 14px 44px #0003}
+  #deleteDialog h2{margin:0 0 6px;font-size:18px}
+  #deleteDialog p{margin:0;color:var(--sub);overflow-wrap:anywhere}
+  #deleteDialog::backdrop{background:#0004}
+  #deleteDialog .acts{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}
+  #deleteDialog button{min-height:44px}
+  #deleteDialog button.danger{background:color-mix(in srgb,var(--bad) 13%,var(--card))}
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>定时任务管理</h1>
+      <p class="lead" id="leadLine">正在读取任务…</p>
+    </div>
+    <button class="primary" id="reload">刷新</button>
+  </header>
+
+  <p class="state" id="state" role="status"></p>
+
+  <div class="summary">
+    <div class="st"><div class="k">全部任务</div><div class="v" id="sumAll">—</div></div>
+    <div class="st"><div class="k">已启用</div><div class="v" id="sumOn">—</div></div>
+    <div class="st"><div class="k">循环任务</div><div class="v" id="sumRep">—</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="按标题或内容筛选" aria-label="筛选任务">
+  </div>
+
+  <div id="list"><div class="empty">正在读取…</div></div>
+
+  <p class="hint">
+    <b>关于新建：</b>任务会由助理在到点时执行，浏览器页面不能自行创建无主任务。要新增任务，直接对助理说“每天 9 点提醒我……”即可，创建后会出现在这里统一管理。
+  </p>
+
+  <!-- 编辑面板 -->
+  <div class="sheet-mask" id="mask"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2><span id="sheetTitle">编辑任务</span><button class="x ghost" id="closeSheet">取消</button></h2>
+    <div class="field">
+      <label for="fTitle">任务标题</label>
+      <input id="fTitle" maxlength="60" placeholder="例如：喝水提醒">
+    </div>
+    <div class="field">
+      <label for="fQuery">到时执行的委托</label>
+      <textarea id="fQuery" maxlength="600" placeholder="例如：查询今天的天气并简要播报"></textarea>
+    </div>
+    <div class="field">
+      <label for="fAt">首次执行时间</label>
+      <input id="fAt" type="datetime-local">
+      <div class="sub" id="atSub">按手机本地时间</div>
+    </div>
+    <div class="field">
+      <label for="fRepeat">重复</label>
+      <select id="fRepeat">
+        <option value="0">仅一次</option>
+        <option value="1440">每天</option>
+        <option value="10080">每周</option>
+        <option value="-1">自定义间隔</option>
+      </select>
+      <div class="sub" id="customWrap" style="display:none">
+        <input id="fCustom" type="number" min="5" step="5" inputmode="numeric" placeholder="间隔分钟数，如 720" style="margin-top:8px">
+      </div>
+    </div>
+    <div class="field" id="enabledField">
+      <label class="enabled-row" style="display:flex; align-items:center; justify-content:space-between; background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:4px 12px; font-size:14px; color:var(--text); margin:0">
+        <span>到点执行</span>
+        <span class="switch"><input type="checkbox" id="fEnabled" role="switch" aria-label="启用任务"></span>
+      </label>
+    </div>
+    <p class="state" id="sheetState"></p>
+    <div class="acts">
+      <button class="primary" id="saveBtn">保存修改</button>
+    </div>
+  </div>
+
+<dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteQuestion"><form method="dialog"><h2 id="deleteTitle">删除定时任务？</h2><p id="deleteQuestion"></p><div class="acts"><button class="ghost" value="cancel" autofocus>取消</button><button class="danger" value="delete">删除</button></div></form></dialog>
+<script type="module">
+import {tool} from './lingxi-sdk.js';
+
+const $ = s => document.querySelector(s);
+const stateEl = $('#state');
+const sheetStateEl = $('#sheetState');
+
+let tasks = [];
+let busy = false;
+let editingId = null;
+
+/* ---------- 时间与文案工具 ---------- */
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtDate(d){ return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
+function fmtTime(d){ return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDateTime(d){ return `${fmtDate(d)} ${fmtTime(d)}`; }
+function parseAt(s){
+  if (typeof s !== 'string' || !s) return null;
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+function relFuture(d, now){
+  const ms = d - now;
+  if (ms < 0) return { text: '已过期', late: true };
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return { text: '不到 1 分钟', late: false };
+  if (mins < 60) return { text: `约 ${mins} 分钟后`, late: false };
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return { text: `约 ${hours} 小时后`, late: false };
+  const days = Math.floor(hours / 24);
+  if (days < 30) return { text: `约 ${days} 天后`, late: false };
+  return { text: `约 ${Math.round(days / 30)} 个月后`, late: false };
+}
+function repeatText(m){
+  if (!m) return '仅一次';
+  if (m === 1440) return '每天';
+  if (m === 10080) return '每周';
+  if (m % 1440 === 0) return `每 ${m/1440} 天`;
+  if (m % 60 === 0) return `每 ${m/60} 小时`;
+  if (m < 60) return `每 ${m} 分钟`;
+  return `每 ${m} 分钟`;
+}
+function nextRun(t, now){
+  const at = parseAt(t.at);
+  if (!at) return null;
+  if (!t.enabled) return null;
+  const rep = Number(t.repeatMinutes) || 0;
+  if (!rep) return at > now ? at : null;   // 一次性：已过期则无下次
+  if (at > now) return at;
+  return at;  // 以后端下次计划时间为准，不推断任务已跑。
+}
+function setState(el, text, kind){ el.className = 'state' + (kind ? ' ' + kind : ''); el.textContent = text || ''; }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- 读取 ---------- */
+async function reload(showMsg){
+  if (busy) return;
+  busy = true;
+  $('#reload').disabled = true;
+  setState(stateEl, '正在读取任务…');
+  let res;
+  try {
+    res = await tool.invoke('schedule', {action:'list'});
+  } catch (e) {
+    res = {ok:false, error:(e && e.message) || '调用异常'};
+  }
+  busy = false;
+  $('#reload').disabled = false;
+
+  if (res?.ok !== true || !Array.isArray(res.tasks)) {
+    setState(stateEl, '读取失败：' + ((res && (res.error || res.reason)) || '未知原因'), 'err');
+    $('#list').innerHTML = '<div class="empty"><b>没有取到任务</b>可点右上角“刷新”重试</div>';
+    $('#sumAll').textContent = '—'; $('#sumOn').textContent = '—'; $('#sumRep').textContent = '—';
+    $('#leadLine').textContent = '任务列表读取失败';
+    return;
+  }
+  tasks = res.tasks.filter(t => t && t.id);
+  setState(stateEl, '', '');
+  if (showMsg) setState(stateEl, '已刷新', 'ok');
+  render();
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const q = ($('#search').value || '').trim().toLowerCase();
+  const now = new Date();
+
+  $('#sumAll').innerHTML = `${tasks.length} <small>个</small>`;
+  $('#sumOn').innerHTML = `${tasks.filter(t => t.enabled).length} <small>个</small>`;
+  $('#sumRep').innerHTML = `${tasks.filter(t => Number(t.repeatMinutes) > 0).length} <small>个</small>`;
+  $('#leadLine').textContent = tasks.length
+    ? `共 ${tasks.length} 个任务 · 更新于 ${fmtTime(now)}`
+    : '还没有定时任务';
+
+  const shown = tasks
+    .filter(t => !q || (String(t.title||'') + ' ' + String(t.query||'')).toLowerCase().includes(q))
+    .slice()
+    .sort((a, b) => {
+      if (!!b.enabled !== !!a.enabled) return b.enabled ? 1 : -1;
+      const na = nextRun(a, now), nb = nextRun(b, now);
+      if (na && nb) return na - nb;
+      if (na) return -1;
+      if (nb) return 1;
+      return String(a.title||'').localeCompare(String(b.title||''));
+    });
+
+  if (!tasks.length) {
+    $('#list').innerHTML = `<div class="empty"><b>还没有定时任务</b>对助理说一句“每天早上 8 点提醒我查看天气”，创建后会出现在这里，可随时启停或修改。</div>`;
+    return;
+  }
+  if (!shown.length) {
+    $('#list').innerHTML = `<div class="empty">没有匹配“${esc(q)}”的任务</div>`;
+    return;
+  }
+
+  $('#list').innerHTML = shown.map(t => {
+    const at = parseAt(t.at);
+    const nr = nextRun(t, now);
+    const rep = Number(t.repeatMinutes) || 0;
+    const badges = [];
+    badges.push(t.enabled ? '<span class="badge on">已启用</span>' : '<span class="badge">已停用</span>');
+    badges.push(`<span class="badge ${rep ? 'on' : ''}">${repeatText(rep)}</span>`);
+    if (t.lastError) badges.push('<span class="badge bad">最近提交有错误</span>');
+    if (at && at <= now && rep) badges.push('<span class="badge warn">周期性</span>');
+
+    let nextLine;
+    if (!t.enabled) {
+      nextLine = '<span class="badge" style="padding:0;background:none">已停用，不会到点执行</span>';
+    } else if (nr) {
+      const rl = relFuture(nr, now);
+      nextLine = `下次执行 <b>${fmtDateTime(nr)}</b> · ${rl.text}`;
+    } else {
+      nextLine = '<span style="color:#9A5B0B">首次时间已过且不重复，已不再执行</span>';
+    }
+
+    return `<article class="task ${t.enabled ? '' : 'off'}" data-id="${esc(t.id)}">
+      <div class="t-head">
+        <div style="min-width:0; flex:1">
+          <div class="title">${esc(t.title || '(无标题)')}</div>
+          <div class="badges">${badges.join('')}</div>
+        </div>
+        <label class="switch" title="${t.enabled ? '停用' : '启用'}">
+          <input type="checkbox" data-act="toggle" role="switch" ${t.enabled ? 'checked' : ''} aria-label="启用或停用该任务">
+        </label>
+      </div>
+      ${t.query ? `<div class="q">${esc(t.query)}</div>` : ''}
+      <div class="next">${nextLine}${at ? ` · 计划 ${fmtDateTime(at)}` : ''}</div>
+      <div class="acts">
+        <button class="ghost" data-act="edit">编辑</button>
+        <button class="danger" data-act="delete">删除</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  $('#list').querySelectorAll('.task').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('[data-act="toggle"]').onchange = e => toggle(id, e.target.checked, e.target);
+    card.querySelector('[data-act="edit"]').onclick = () => openEdit(id);
+    card.querySelector('[data-act="delete"]').onclick = () => removeTask(id);
+  });
+}
+
+/* ---------- 启停 ---------- */
+async function toggle(id, enabled, inputEl){
+  const t = tasks.find(x => x.id === id);
+  if (!t || busy) { if (inputEl) inputEl.checked = !!t?.enabled; return; }
+  busy = true;
+  if (inputEl) inputEl.disabled = true;
+  setState(stateEl, enabled ? '正在启用…' : '正在停用…');
+  let res;
+  try {
+    const at = parseAt(t.at);
+    if (enabled && (!at || at <= new Date())) {
+      if (inputEl) { inputEl.checked = false; inputEl.disabled = false; }
+      busy = false;
+      openEdit(id);
+      $('#fEnabled').checked = true;
+      setState(sheetStateEl, '恢复前请选择未来的执行时间。');
+      return;
+    }
+    res = await tool.invoke('schedule', {action:'update', id, enabled});
+  } catch (e) {
+    res = {ok:false, error:(e && e.message) || '调用异常'};
+  }
+  busy = false;
+  if (res && res.ok && res.task) {
+    const i = tasks.findIndex(x => x.id === id);
+    if (i >= 0) tasks[i] = res.task;
+    setState(stateEl, (enabled ? '已启用' : '已停用') + '「' + (res.task.title || '') + '」', 'ok');
+    render();
+  } else {
+    setState(stateEl, (enabled ? '启用' : '停用') + '失败：' + ((res && (res.error || res.reason)) || '未知原因'), 'err');
+    if (inputEl) { inputEl.disabled = false; inputEl.checked = !enabled; }
+  }
+}
+
+function confirmDelete(title){
+  const dialog = $('#deleteDialog');
+  if (dialog.open) return Promise.resolve(false);
+  $('#deleteQuestion').textContent = '「' + (title || '无标题') + '」将不再按计划执行。';
+  dialog.returnValue = 'cancel';
+  return new Promise(resolve => { dialog.addEventListener('close', () => resolve(dialog.returnValue === 'delete'), { once: true }); dialog.showModal(); });
+}
+
+/* ---------- 删除 ---------- */
+async function removeTask(id){
+  const t = tasks.find(x => x.id === id);
+  if (!t || busy) return;
+  if (!await confirmDelete(t.title)) return;
+  busy = true;
+  setState(stateEl, '正在删除…');
+  let res;
+  try {
+    res = await tool.invoke('schedule', {action:'delete', id});
+  } catch (e) {
+    res = {ok:false, error:(e && e.message) || '调用异常'};
+  }
+  busy = false;
+  if (res && res.ok) {
+    tasks = tasks.filter(x => x.id !== id);
+    setState(stateEl, '已删除「' + (t.title || '') + '」', 'ok');
+    render();
+  } else {
+    setState(stateEl, '删除失败：' + ((res && (res.error || res.reason)) || '未知原因'), 'err');
+  }
+}
+
+/* ---------- 编辑面板 ---------- */
+function toLocalInput(d){
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function openEdit(id){
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  editingId = id;
+  $('#sheetTitle').textContent = '编辑任务';
+  $('#fTitle').value = t.title || '';
+  $('#fQuery').value = t.query || '';
+  const at = parseAt(t.at);
+  $('#fAt').value = at ? toLocalInput(at) : '';
+  const rep = Number(t.repeatMinutes) || 0;
+  const sel = $('#fRepeat');
+  if ([0, 1440, 10080].includes(rep)) {
+    sel.value = String(rep);
+    $('#fCustom').value = '';
+    $('#customWrap').style.display = 'none';
+  } else {
+    sel.value = '-1';
+    $('#fCustom').value = String(rep);
+    $('#customWrap').style.display = '';
+  }
+  $('#fEnabled').checked = !!t.enabled;
+  setState(sheetStateEl, '');
+  ['#fTitle','#fQuery','#fAt'].forEach(s => $(s).parentElement.classList.remove('err'));
+  $('#mask').classList.add('show');
+  $('#sheet').classList.add('show');
+}
+function closeEdit(){
+  $('#mask').classList.remove('show');
+  $('#sheet').classList.remove('show');
+  editingId = null;
+}
+
+$('#fRepeat').onchange = e => {
+  $('#customWrap').style.display = e.target.value === '-1' ? '' : 'none';
+};
+
+async function saveEdit(){
+  if (!editingId || busy) return;
+  const t = tasks.find(x => x.id === editingId);
+  if (!t) { closeEdit(); return; }
+
+  const title = $('#fTitle').value.trim();
+  const query = $('#fQuery').value.trim();
+  const atVal = $('#fAt').value;
+  const repSel = $('#fRepeat').value;
+  const custom = parseInt($('#fCustom').value, 10);
+
+  let bad = false;
+  const mark = (sel, isBad) => { $(sel).parentElement.classList.toggle('err', isBad); if (isBad) bad = true; };
+  mark('#fTitle', !title);
+  mark('#fQuery', !query);
+  const atDate = atVal ? new Date(atVal) : null;
+  mark('#fAt', !atDate || isNaN(atDate.getTime()));
+
+  let rep;
+  if (repSel === '-1') {
+    if (!Number.isFinite(custom) || custom < 5) { mark('#fCustom', true); }
+    rep = custom;
+  } else {
+    rep = Number(repSel) || 0;
+  }
+  if (bad) { setState(sheetStateEl, '请检查标红的字段（间隔至少 5 分钟）', 'err'); return; }
+
+  /* 已有任务：委托内容不允许留空；标题/委托/首次时间/重复/启停都可改 */
+  const payload = {
+    action: 'update',
+    id: editingId,
+    title,
+    query,
+    at: atDate.toISOString(),
+    repeatMinutes: rep,
+    enabled: $('#fEnabled').checked
+  };
+
+  busy = true;
+  $('#saveBtn').disabled = true;
+  setState(sheetStateEl, '正在保存…');
+  let res;
+  try {
+    res = await tool.invoke('schedule', payload);
+  } catch (e) {
+    res = {ok:false, error:(e && e.message) || '调用异常'};
+  }
+  busy = false;
+  $('#saveBtn').disabled = false;
+
+  if (res?.ok && res.task) {
+    const updated = res.task;
+    const i = tasks.findIndex(x => x.id === editingId);
+    if (i >= 0) tasks[i] = updated;
+    closeEdit();
+    setState(stateEl, '已保存「' + (updated.title || title) + '」', 'ok');
+    render();
+  } else {
+    setState(sheetStateEl, '保存失败：' + ((res && (res.error || res.reason)) || '未知原因'), 'err');
+  }
+}
+
+$('#saveBtn').onclick = saveEdit;
+$('#closeSheet').onclick = closeEdit;
+$('#mask').onclick = closeEdit;
+$('#reload').onclick = () => reload(true);
+$('#search').oninput = render;
+
+/* 回到前台时刷新（超过 30 秒） */
+let lastLoad = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() - lastLoad < 30000) return;
+  lastLoad = Date.now();
+  reload(false);
+});
+
+reload(false);
+</script>
+</body>
+</html>

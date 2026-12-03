@@ -1,0 +1,23 @@
+.date-caption{letter-spacing:.08em}
+.day-title{margin:5px 0 10px;font-size:23px}
+.digest{padding:13px}
+.digest-label{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.spark{display:grid;place-items:center;width:21px;height:21px;border-radius:6px;background:var(--accent);color:var(--ink)}
+.digest h2{margin-top:9px}.digest h2+.lines{margin-top:5px}
+.lines{padding:0 0 0 17px;color:var(--muted);font-size:13px;margin:6px 0 0}.lines li+li{margin-top:3px}.lines li::marker{color:var(--strong)}
+.digest .lines{border-top:1px dashed var(--line);padding-top:7px}
+.card-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;min-width:0}
+.card-label .dot{width:8px;height:8px;border-radius:100%;background:var(--chart,var(--accent));flex:none}
+.dyn-title{margin:5px 0;font-size:16px}.dynamic-note{font-size:14px}
+.feed{display:grid;gap:8px}
+.card-footer{border-top:1px solid var(--line);margin-top:8px;padding-top:5px}
+.card-footer summary{cursor:pointer;min-height:32px;display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+.card-footer summary::-webkit-details-marker{display:none}
+.card-footer[open] .fold{transform:rotate(180deg)}
+.progress-group{margin-top:7px}.progress-group .row{font-size:13px}.progress-group .track{margin:3px 0 0}
+.segmented{height:7px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex;margin:6px 0}
+.segmented div{height:100%;background:var(--chart,var(--accent))}
+.legend{display:flex;gap:5px 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--chart,var(--accent));margin-right:4px}
+.history-entry{text-align:left;display:grid;gap:4px;width:100%}.history-entry strong{font-size:15px}
+.trip-line{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:15px}

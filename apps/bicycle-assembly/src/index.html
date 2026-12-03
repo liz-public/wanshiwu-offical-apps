@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>拼装自行车</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title">
+      <h1>拼装自行车</h1>
+      <p class="sub" id="doneCount">已拼好 0 辆</p>
+    </div>
+    <span class="counter" id="progress">0 / 6</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="banner" id="doneBanner" hidden>
+      <strong>拼装完成</strong>
+      <button type="button" id="resetBtn">再装一次</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <p class="tip">拖动空白处可旋转视角</p>
+  <div class="tray" id="tray"></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

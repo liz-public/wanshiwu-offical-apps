@@ -1,0 +1,127 @@
+{
+  "icon": "icon.svg",
+  "name": "成长记录",
+  "entry": "index.html",
+  "records": {
+    "metrics": {
+      "path": "/metrics",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "direction"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "direction": {
+            "enum": [
+              "neutral",
+              "up",
+              "down"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "自定义指标，所有孩子共享定义。up 数值越大越好，down 越小越好，neutral 只观察。内置指标 id：height、weight、jump、run50、visionLeft、visionRight。"
+    },
+    "children": {
+      "path": "/children",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "birthday"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "sex": {
+            "enum": [
+              "female",
+              "male"
+            ],
+            "type": "string",
+            "description": "可选：female 女，male 男；未提供则不填。"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "birthday": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "孩子资料。生日用本地 YYYY-MM-DD。"
+    },
+    "measurements": {
+      "path": "/measurements",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "childId",
+          "metricId",
+          "date",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "value": {
+            "type": "number",
+            "maximum": 10000000,
+            "minimum": 0
+          },
+          "childId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "metricId": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一次真实测量；childId 对应 children，metricId 对应自定义或内置指标。每笔独立保存。"
+    }
+  },
+  "category": "健康",
+  "description": "按孩子记录身高、体重及自定义指标，查看变化趋势和测量历史。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

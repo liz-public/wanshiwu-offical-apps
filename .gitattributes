@@ -1,0 +1,2 @@
+# Keep published source bytes intact across platforms.
+apps/**/src/** -text

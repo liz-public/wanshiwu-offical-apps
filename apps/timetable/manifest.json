@@ -1,0 +1,196 @@
+{
+  "icon": "icon.svg",
+  "name": "课程表",
+  "entry": "index.html",
+  "records": {
+    "tables": {
+      "path": "/tables",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "grade",
+          "term",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "term": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "grade": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "start": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "end": {
+                  "type": "string",
+                  "maxLength": 5,
+                  "minLength": 5
+                },
+                "start": {
+                  "type": "string",
+                  "maxLength": 5,
+                  "minLength": 5
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 6,
+            "minItems": 6
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一张孩子的学期课表。start/end 为当地日期 YYYY-MM-DD，均含当天。periods 可选，自定义六个节次时段。"
+    },
+    "lessons": {
+      "path": "/lessons",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "tableId",
+          "weekday",
+          "period",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "room": {
+            "type": "string",
+            "maxLength": 45
+          },
+          "period": {
+            "type": "integer",
+            "maximum": 6,
+            "minimum": 1
+          },
+          "tableId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "teacher": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "weekday": {
+            "type": "integer",
+            "maximum": 7,
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "学期常规课。weekday 周一=1，周日=7。每个 tableId/weekday/period 只能有一条；修改已有课用 get 后版本化 set，不重复追加。"
+    },
+    "overrides": {
+      "path": "/overrides",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "tableId",
+          "date",
+          "period"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "room": {
+            "type": "string",
+            "maxLength": 45
+          },
+          "period": {
+            "type": "integer",
+            "maximum": 6,
+            "minimum": 1
+          },
+          "tableId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "teacher": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "单日调课替换该日该节；cancelled=true 表示停课；否则填写 name。每个 tableId/date/period 一条。正式常规课不随之改变。"
+    }
+  },
+  "category": "效率",
+  "description": "按孩子和学期管理课表，查看每天与整周课程，独立记录临时调课。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

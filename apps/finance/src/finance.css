@@ -1,0 +1,28 @@
+.sum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+.sum-grid>div{border-top:1px solid var(--line);padding-top:6px;min-width:0;overflow-wrap:anywhere}
+.chart-body{display:grid;grid-template-columns:53% minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}
+.donut{width:100%;aspect-ratio:1;border-radius:50%;position:relative}
+.donut::after{content:"";position:absolute;inset:21%;border-radius:50%;background:var(--paper)}
+.legend button{border:0;background:transparent;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px;align-items:center;width:100%;font-size:11px;min-height:32px;padding:3px 1px}
+.legend .label{display:flex;gap:4px;align-items:baseline;min-width:0;overflow-wrap:anywhere}
+.legend i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.legend .share{font-size:10px;color:var(--muted);margin-left:3px;white-space:nowrap}
+.legend b{font-variant-numeric:tabular-nums}
+.legend button[aria-pressed=true]{font-weight:730;color:var(--strong)}
+.record .glyph{height:31px;width:31px;display:grid;place-items:center;border-radius:9px;flex:none;background:var(--wash);color:var(--strong)}
+.filters{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:9px 0}
+.date-head{margin:9px 0 3px}
+.old-kpi{min-width:0;border-radius:10px;background:var(--wash);padding:8px;overflow-wrap:anywhere}
+.old-kpi b{display:block;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+.charge .meta{display:block;margin-top:3px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.charge{text-align:left;width:100%}
+.charge .row{align-items:flex-start}
+.charge-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0}
+.charge-title strong{overflow-wrap:anywhere}
+.charge .amount{white-space:nowrap}
+.charge .category{color:var(--strong);background:var(--wash)}
+.coupon .balance{margin-top:9px}
+.coupon .actions{display:flex;gap:6px;margin-top:7px}
+.coupon .actions>*{flex:1}.coupon .actions button{font-size:12px}
+.inline-list{margin-top:5px}.inline-list .row{font-size:13px;border-top:1px solid var(--line);padding:5px 0}
+.project-entry{display:grid;gap:5px}.project-entry .row{min-width:0}.project-entry h2{margin-bottom:4px}

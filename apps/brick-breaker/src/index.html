@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>打砖块</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>打砖块</h1>
+      <p class="tagline" id="tagline">拖动挡板，弹球打掉所有砖块</p>
+    </div>
+    <div class="scores">
+      <div class="score-box"><span>分数</span><b id="score">0</b></div>
+      <div class="score-box"><span>最高</span><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <div class="meta">
+    <span class="lives" id="lives" aria-label="剩余生命">❤❤❤</span>
+    <span class="level" id="level">第 1 关</span>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="board" width="360" height="480"></canvas>
+    <div id="overlay" class="overlay">
+      <p id="ov-title" class="ov-title">打砖块</p>
+      <p id="ov-note" class="ov-note">手指按住挡板左右拖动，点一下发球</p>
+      <div class="ov-actions">
+        <button id="ov-main" class="btn primary" type="button">开始</button>
+        <button id="ov-alt" class="btn" type="button" hidden>继续</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button id="pause" class="btn" type="button">暂停</button>
+    <span class="hint-line">挡住球，别让它掉下去</span>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

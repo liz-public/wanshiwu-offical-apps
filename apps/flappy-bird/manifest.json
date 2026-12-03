@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "扑腾小鸟",
+  "entry": "index.html",
+  "category": "小游戏",
+  "description": "点屏幕让小鸟飞起来，穿过管道空隙",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

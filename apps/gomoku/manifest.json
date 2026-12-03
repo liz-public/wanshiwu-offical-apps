@@ -1,0 +1,43 @@
+{
+  "icon": "icon.svg",
+  "name": "五子棋",
+  "entry": "index.html",
+  "records": {
+    "scores": {
+      "path": "/scores",
+      "schema": {
+        "type": "object",
+        "required": [
+          "moves",
+          "seconds",
+          "ts"
+        ],
+        "properties": {
+          "ts": {
+            "type": "string",
+            "description": "记录时间 ISO8601"
+          },
+          "moves": {
+            "type": "integer",
+            "maximum": 225,
+            "minimum": 1,
+            "description": "总手数"
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "本局用时秒数"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "人机对战获胜记录，手数、用时与时间"
+    }
+  },
+  "category": "小游戏",
+  "description": "单人人机与双人对战，人机胜利记录排行榜，双人支持 5 个存档位。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "定时任务管理",
+  "entry": "index.html",
+  "category": "效率",
+  "description": "查看和管理账号中的伙伴定时任务",
+  "toolReferences": [
+    "schedule"
+  ],
+  "dataSchemaVersion": 1
+}

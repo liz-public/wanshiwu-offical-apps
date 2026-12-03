@@ -1,0 +1,66 @@
+{
+  "icon": "icon.svg",
+  "name": "倒数日 · 主题版",
+  "entry": "index.html",
+  "records": {
+    "events": {
+      "path": "/events",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "date",
+          "repeat",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 48,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "repeat": {
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "纪念日",
+              "节日",
+              "旅行",
+              "期待",
+              "里程碑",
+              "其他"
+            ],
+            "type": "string"
+          },
+          "favorite": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一个值得记住的日子。date 是本地日历日期 YYYY-MM-DD。repeat 表示每年重复，每次可查看下次日期。不合并原倒数日 A 的数据。"
+    }
+  },
+  "category": "生活",
+  "description": "给重要日期选一个主题，支持每年重复、置顶和回看已过去的日子。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

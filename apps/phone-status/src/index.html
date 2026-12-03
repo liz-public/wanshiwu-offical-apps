@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>手机状态</title><link rel="stylesheet" href="status.css"></head>
+<body><main>
+  <header><h1>手机状态</h1><button id="refresh" type="button"><span aria-hidden="true">↻</span> 刷新</button></header>
+  <section class="hero" aria-label="设备概况">
+    <svg class="phone" viewBox="0 0 54 88" fill="none" aria-hidden="true"><rect x="4" y="2" width="46" height="84" rx="11"/><path d="M21 8h12M23 79h8"/><circle cx="27" cy="44" r="13"/><path id="check" d="m21.5 44 3.7 3.8 6.8-7.3" hidden/></svg>
+    <div><h2 id="model">手机</h2><p class="muted" id="subtitle"></p><p id="note" role="status">正在读取…</p></div>
+  </section>
+  <div id="status" hidden>
+    <div id="metrics" class="metrics" aria-label="核心状态"></div>
+    <dl class="secondary" id="secondary"></dl>
+    <details class="details"><summary>更多设备信息</summary><dl id="more"></dl></details>
+  </div>
+</main>
+<script type="module" src="status.js"></script></body></html>

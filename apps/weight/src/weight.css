@@ -1,0 +1,7 @@
+.trend{padding:9px}.trend svg{color:var(--muted)}.trend svg text{fill:currentColor}
+.point-grid{display:flex;justify-content:space-between;gap:3px;margin:7px 0}
+.point-grid button{flex:1;min-width:0;font-size:12px;padding:3px 0}.point-grid button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+.point-grid small{display:block;font-size:10px}
+.ruler{width:100%;height:35px;display:block;color:var(--muted)}
+.ruler-head button{min-width:46px}.ruler-head .metric{font-size:29px}
+.energy-net .track{margin-top:8px}

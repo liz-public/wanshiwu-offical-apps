@@ -1,0 +1,137 @@
+{
+  "icon": "icon.svg",
+  "name": "行程管家",
+  "entry": "index.html",
+  "records": {
+    "trips": {
+      "path": "/trips",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "date",
+          "time",
+          "from",
+          "to",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5,
+            "minLength": 5
+          },
+          "type": {
+            "enum": [
+              "train",
+              "flight"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "单段的出行事由，不是分组名称"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "description": "金额对应的币种，例如 CNY、JPY、USD，不能跨币种相加"
+          },
+          "journeyId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "可选，对应 journeys 中已建立的 id"
+          },
+          "arrivalDate": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "arrivalTime": {
+            "type": "string",
+            "maxLength": 5,
+            "minLength": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一段火车或飞机。date/time 为当地出发日期与时间。到达跨日可写 arrivalDate。费用已知时 amount 和 currency 一起写；未知两项都省略。"
+    },
+    "journeys": {
+      "path": "/journeys",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "多段出行的分组。例如名称「北京往返」，事由「客户拜访」。独立单段不需要分组。"
+    }
+  },
+  "category": "生活",
+  "description": "查下一段火车或飞机，记录出行事由和票价，回看行程与分币种费用。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

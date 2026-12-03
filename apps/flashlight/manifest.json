@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "随手照亮",
+  "entry": "index.html",
+  "category": "工具",
+  "description": "一个好看的开关页，轻点圆钮控制手机手电筒。",
+  "toolReferences": [
+    "phone"
+  ],
+  "dataSchemaVersion": 1
+}

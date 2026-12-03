@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>扑腾小鸟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="board" id="board">
+      <canvas id="cv"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="sheet">
+          <h1 id="ovTitle">扑腾小鸟</h1>
+          <p id="ovText">点屏幕让小鸟往上飞，穿过管道的空隙。</p>
+          <button class="primary" id="ovBtn">开始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="hint">最佳 <b id="best">0</b> 分 · 点屏幕或按空格飞</p>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

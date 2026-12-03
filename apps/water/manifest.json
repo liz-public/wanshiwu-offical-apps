@@ -1,0 +1,38 @@
+{
+  "icon": "icon.svg",
+  "name": "饮水记录",
+  "entry": "index.html",
+  "records": {
+    "drinks": {
+      "path": "/drinks",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ml"
+        ],
+        "properties": {
+          "ml": {
+            "type": "number",
+            "unit": "ml",
+            "maximum": 5000,
+            "description": "本次饮水量毫升数",
+            "exclusiveMinimum": 0
+          },
+          "ts": {
+            "type": "string",
+            "description": "带时区 ISO 8601 时间。省略时使用服务端写入时刻"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "饮水记录（毫升），缺省为当前时间",
+      "timestampField": "ts"
+    }
+  },
+  "category": "健康",
+  "description": "按实际时间打卡饮水，查看今日水杯和周月统计。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 2
+}

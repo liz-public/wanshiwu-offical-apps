@@ -1,0 +1,316 @@
+{
+  "icon": "icon.svg",
+  "name": "今日动态",
+  "entry": "index.html",
+  "records": {
+    "cards": {
+      "path": "/cards",
+      "schema": {
+        "type": "object",
+        "required": [
+          "type",
+          "status",
+          "title"
+        ],
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "time": {
+            "type": "string",
+            "description": "带时区的 ISO 8601 时间，省略即写入时刻"
+          },
+          "trip": {
+            "type": "object",
+            "required": [
+              "mode",
+              "departAt",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "to": {
+                "type": "string",
+                "maxLength": 55,
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "maxLength": 55,
+                "minLength": 1
+              },
+              "mode": {
+                "enum": [
+                  "train",
+                  "flight"
+                ],
+                "type": "string"
+              },
+              "number": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "arriveAt": {
+                "type": "string",
+                "maxLength": 35
+              },
+              "departAt": {
+                "type": "string",
+                "maxLength": 35
+              }
+            },
+            "description": "type=trip：交通行程；用带时区的 ISO 时间。",
+            "additionalProperties": false
+          },
+          "type": {
+            "enum": [
+              "update",
+              "reminder",
+              "metric",
+              "note",
+              "progress",
+              "breakdown",
+              "trip"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "detail": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 180
+            },
+            "maxItems": 8
+          },
+          "metric": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "good",
+              "warn",
+              "alert",
+              "info"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "卡片所属业务类别，例如健康、行程、财务或关注，不是样式。"
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "current",
+                "target"
+              ],
+              "properties": {
+                "tone": {
+                  "enum": [
+                    "accent",
+                    "blue",
+                    "green",
+                    "amber",
+                    "violet"
+                  ],
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "minLength": 1
+                },
+                "target": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "current": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "description": "type=progress：独立的进度组；填真实当前值和目标，页面算比例。"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "tone": {
+                  "enum": [
+                    "accent",
+                    "blue",
+                    "green",
+                    "amber",
+                    "violet"
+                  ],
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "description": "type=breakdown：同一单位的构成，不是完成度。单位用 metric_unit。"
+          },
+          "editionId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "可选：与同次简报的 editionId 一致。单独发卡可省略。"
+          },
+          "app_source": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "展示来源，可为伙伴、站点或应用名，不是应用 ID"
+          },
+          "metric_unit": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "每张卡填 type/status/title；category 是业务分类。note、update、reminder 用文字；metric 用数字；progress 必填 progress；breakdown 必填 segments；trip 必填 trip。来源可显示文字，不绑定应用。",
+      "timestampField": "time"
+    },
+    "digests": {
+      "path": "/digests",
+      "schema": {
+        "type": "object",
+        "required": [
+          "date",
+          "headline"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "摘要归属日期 YYYY-MM-DD"
+          },
+          "todos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "done": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 6
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 140
+            },
+            "maxItems": 8,
+            "description": "几条关键信息"
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "editionId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "简报的稳定标识；同批动态使用相同 editionId，不同批次用不同值。"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "带时区的 ISO 8601 时间"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "助理简报：日期、标题、要点。用 editionId 关联同次动态；同日多次更新可以在历史中分别查看。"
+    },
+    "follows": {
+      "path": "/follows",
+      "schema": {
+        "type": "object",
+        "required": [
+          "category",
+          "title"
+        ],
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "description": "可选关注范围或区分同名对象的信息"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "description": "明确的关注对象"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "description": "可选来源 URL 或标识"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 1,
+            "description": "类别，如人物、剧集或行业"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "用户明确要求关注的对象。只有用户提出关注时才添加；类别和名称按用户意图填写。"
+    }
+  },
+  "category": "效率",
+  "description": "查看伙伴整理的动态和近期简报，维护自己的关注清单。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 4
+}

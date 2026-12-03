@@ -1,0 +1,18 @@
+.ticket{overflow:hidden;padding:0}.ticket>div{padding:12px}
+.ticket .ticket-face{background:color-mix(in srgb,var(--good) 9%,var(--paper));border-bottom:1px dashed var(--line)}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+.route h3{font-size:16px}.route .metric{font-size:27px}
+.route .arrow{color:var(--muted);text-align:center}
+.route .arrow strong{font-size:16px}.route .arrow small{display:block}
+.ticket .actions{display:flex;gap:6px;margin-top:8px}.ticket .actions button{flex:1}
+.trip-symbol{height:34px;width:34px;display:grid;place-items:center;border-radius:10px;flex:none;background:var(--wash);font-size:17px}
+.group-head{text-align:left;border:0;background:none;width:100%;padding:0}
+.group-head small{white-space:nowrap}
+.stats-tiles .metric{font-size:20px}.stats-tiles small{display:block}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;margin-top:8px}
+.chart button{border:0;display:grid;align-items:end;gap:2px;padding:0 1px;background:none;min-width:0;width:100%;color:var(--muted);font-size:10px}
+.chart i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent)}
+.ranks .row{margin-top:6px;font-size:13px}
+.cost-amounts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cost-amounts button{min-height:35px}.cost-amounts [aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+.cost-group{width:100%;text-align:left;border:0;padding:0 0 1px;background:transparent}

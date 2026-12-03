@@ -1,0 +1,11 @@
+{
+  "icon": "icon.svg",
+  "name": "贪吃蛇",
+  "entry": "index.html",
+  "category": "小游戏",
+  "description": "拖动底部摇杆自由转向，吃苹果变长、逐步加速，最高分自动保存。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}

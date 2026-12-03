@@ -1,0 +1,26 @@
+.dose-ring{width:76px;display:block;flex:none}.dose-ring text{fill:currentColor}
+.dose-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 0}
+.dose-row+.dose-row{border-top:1px solid var(--line)}
+.dose-row button{font-size:12px;min-width:65px}
+.dose-row .muted{display:block}
+.people-row{margin:9px 0}
+.inventory-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:7px 0}
+.inventory-filters button{flex:none;min-height:36px;padding:0 12px;white-space:nowrap;border:0;border-radius:18px;font-size:13px;background:var(--soft);color:var(--muted)}
+.inventory-filters button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:600}
+@media(max-width:345px){.inventory-filters{gap:5px}.inventory-filters button{padding-inline:9px;font-size:12px}}
+.med-card{width:100%;text-align:left;display:grid;gap:5px;padding:11px 12px;background:var(--paper)}
+.med-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.med-title .dose-name{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.med-dose,.med-expiry{line-height:1.35}.med-expiry.expired{color:var(--bad)}
+.stock-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:21px}
+.stock-line>small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stock-track{height:7px;display:block;border-radius:10px;background:var(--soft);overflow:hidden}
+.stock-track i{display:block;height:100%;border-radius:inherit;background:var(--strong);transition:width .2s}
+.stock-line.low>small{color:var(--warn)}.stock-line.low i{background:var(--warn)}
+.stock-line.critical>small,.badge.critical{color:var(--bad)}.stock-line.critical i{background:var(--bad)}
+.stock-line.critical .stock-track,.badge.critical{background:color-mix(in srgb,var(--bad) 18%,var(--paper))}
+.stock-track.unknown{border:1px dashed var(--line);background:transparent}
+.inventory-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;width:100%}
+.inventory-actions button{min-width:0;font-size:13px;padding-inline:3px}
+@media(prefers-reduced-motion:reduce){.stock-track i{transition:none}}
+.low-stock{padding:1px 0;color:var(--warn);background:transparent;border:0;text-align:left;font-size:12px;min-height:34px}

@@ -1,0 +1,98 @@
+{
+  "icon": "icon.svg",
+  "name": "体重管理",
+  "entry": "index.html",
+  "records": {
+    "energy": {
+      "path": "/energy",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "name",
+          "kind",
+          "kcal",
+          "estimated"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "kcal": {
+            "type": "number",
+            "unit": "kcal",
+            "maximum": 20000,
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "intake",
+              "exercise"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "estimated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一笔饮食摄入或运动消耗；计划饮食不等于实际。根据餐单估算时 estimated=true。"
+    },
+    "weights": {
+      "path": "/weights",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "kg"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "kg": {
+            "type": "number",
+            "unit": "kg",
+            "maximum": 300,
+            "exclusiveMinimum": 0
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 10
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5,
+            "minLength": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "一次体重测量。kg 单位千克，日期为本地 YYYY-MM-DD；同日多笔独立保存，趋势取当天最早一笔。"
+    }
+  },
+  "category": "健康",
+  "description": "记录体重和目标趋势，查看每日饮食摄入及运动消耗。",
+  "toolReferences": [
+    "app_data"
+  ],
+  "dataSchemaVersion": 1
+}
